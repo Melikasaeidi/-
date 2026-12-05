@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<!-- v6 (5 Dec): footage order swapped (Melika): creamy algae swatch first (with the name), liquid drop later (ضد لک / ضد چروک).
+     v6 (5 Dec): + Laboren logo motion 0-2.4s (gold leaf grows, wordmark, rules, tagline) so the gold palette has a source; v5 beats time-warped into 2.4-15; end card box removed.
+     v6 (5 Dec): client asked for Laboren's own identity (laboren.co: sunlit warm cream, gold leaf #d2ac67, charcoal #231f20) and a legible font.
+     Footage recoloured mint->cream / arc->gold (src/recolor-brand.py -> build/mp/*-w). Font Yekan Bakh Heavy. ME watermark + corner logo removed (Melika). Official logo.
+     v5 (4 Dec): glass bars re-measured on the storefront video WITH perspective: x = 325, 720, 1116, 1527 (was 370/780/1185/1575 by eye).
+     Usable panes: P3 750-1086, P4 1146-1497, P5 1557-1900.
+     v4 (4 Dec): final title has its own look (green end card, white/pink words fading up) so it is not a copy of the opening.
+     v3 (4 Dec): each scene once (podium only at the end, 9.5-15), arch behind "کرم" recoloured pink (build/mp/setpink).
+     Masterpiece teaser v1 (4 Dec 2026). 1920x548, 15s, 30fps. Font: Cocon Next Bold (Melika, 4 Dec). v2: title = style 3 (bar draws R->L, word rises from under it); keywords = style 1 (pill opens R->L, white word rises in).
+     Beats (one big change each, text always in panes 4-5, every move right->left):
+       0-3.0   S1 Flow drop: green spirulina drop into lilac cream            | کرم جلبک / اسپیرولینا
+       3.0-3.95 product travels R->L and drags S2 in behind it
+       3.0-6.5 S2 Flow empty mint set, product lands on podium, Laboren logo  | same title (stays put)
+       6.5-9.6 S3 pink plate + big jar close-up (colour swap)                 | ویتامین C / کلاژن
+       9.0-12.2 S4 Flow cream swatch                                          | ضد لک / ضد چروک
+       11.6-15 S5 set frozen, product on podium, logo, still for ~3s          | کرم جلبک / اسپیرولینا
+     Mullions x = 370, 780, 1185, 1575. Words auto-sized (DOM) to fit their pane. -->
+<script>/* font switch: compose-v7.html#mikhak renders with Mikhak Black, default AzarMehr Black */
+document.write('<style>@font-face{font-family:KL;src:url("../fonts/'+(location.hash==='#mikhak'?'Mikhak-Black':'AzarMehr-Black')+'.ttf")}</style>');</script>
+<style>
+@font-face{font-family:LatC;src:url("../fonts/Literata-Black.otf")}
+@font-face{font-family:YekanB;src:url("../fonts/YekanBakh-Bold.ttf")}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:548px;overflow:hidden;background:#efe2cc}
+.abs{position:absolute}
+#stage{position:relative;width:1920px;height:548px;overflow:hidden}
+.sc{inset:0;overflow:hidden}
+.bgimg{position:absolute;left:0;top:0;width:1920px;height:548px;display:block}
+.w{position:absolute;white-space:nowrap;line-height:1.15;font-family:KL}
+.pill{position:absolute;border-radius:30px}
+.ubar{position:absolute;height:12px;border-radius:6px}
+.msk{position:absolute;overflow:visible}
+.g{color:#231f20}.k{color:#7d5a1f}
+/* S1 drop: mint veil behind the text panes */
+.veil{inset:0;background:linear-gradient(90deg,rgba(243,231,210,0) 52%,rgba(243,231,210,.86) 66%,rgba(243,231,210,.94) 100%)}
+/* product on podium */
+.prod{left:347px;top:40px;width:520px}
+.prod img,.lab img,.jar img{width:100%;display:block}
+.pshadow{left:345px;top:356px;width:530px;height:36px;border-radius:50%;background:radial-gradient(closest-side,rgba(90,60,25,.32),rgba(90,60,25,0));filter:blur(5px)}
+.lab{left:773px;top:200px;width:300px}
+/* S3 pink plate */
+#s3{background:radial-gradient(90% 140% at 30% 55%,#fbf3e6 0%,#f1e1c6 55%,#e3c9a0 100%)}
+#s3 .ring{left:187px;top:-170px;width:640px;height:640px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#f6e4bf,#ddbd80 70%);opacity:.55}
+.jar{left:62px;top:120px;width:900px}
+.jshadow{left:170px;top:560px;width:820px;height:60px}
+/* S4 swatch veil */
+#s4 .veil{background:linear-gradient(90deg,rgba(243,231,210,0) 50%,rgba(243,231,210,.9) 64%,rgba(243,231,210,.96) 100%)}
+/* pharmacy card (always, inside pane 5) */
+#card{right:26px;bottom:24px;display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:10px 14px 10px 18px;
+ box-shadow:0 8px 24px rgba(60,30,10,.18);direction:rtl;z-index:50}
+#card img{height:54px}
+#card .bar{width:3px;height:44px;background:#8b6fd0;border-radius:2px}
+#card .c1{font:19px YekanB;color:#8a73c9;line-height:1.25}
+#card .c2{font:26px YekanB;color:#5b3a9e;line-height:1.2}
+#pl{z-index:6}
+/* v6 S0 Laboren logo motion (0-2.4s), pane 3 only (750-1086) so no glass bar crosses it */
+#s0bg{filter:blur(8px) brightness(1.07) saturate(.9);transform:scale(1.04)}
+#s0 .glow{left:470px;top:-226px;width:900px;height:1000px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,252,246,.9),rgba(255,252,246,0))}
+#logo{left:753px;top:196px;width:330px;height:155px;transform-origin:50% 50%}
+#logo img{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+</style></head><body>
+<div id="stage">
+ <div id="s3" class="abs sc" style="z-index:1">
+  <div class="abs ring"></div>
+  <div id="t3" class="abs sc" data-kind="keys" data-a="ویتامین C" data-b="کلاژن" data-g="a"></div>
+ </div>
+ <div id="s5" class="abs sc" style="z-index:2">
+  <img class="bgimg" id="setimg" src="../build/v7/set-water/f0001.jpg">
+  <div id="sh5" class="abs pshadow"></div>
+  <div id="lab5" class="abs lab" style="display:none"><img src="../assets/logos/laboren-official-alpha.png"></div>
+  <div id="t5" class="abs sc" data-kind="endcard"></div>
+ </div>
+ <div id="s1" class="abs sc" style="z-index:3">
+  <img class="bgimg" id="dropimg" src="../build/v7/powder-cream/f0008.jpg">
+  <div class="abs veil" id="v1"></div>
+  <div id="t1" class="abs sc" data-kind="name"></div>
+ </div>
+ <div id="pl1" class="abs sc" style="z-index:4"><div id="jar" class="abs jar"><img src="../assets/cutouts/laboren-spirulina-jar.png"></div></div>
+ <div id="s4" class="abs sc" style="z-index:5">
+  <img class="bgimg" id="swimg" src="../build/v7/drop-sun/f0010.jpg">
+  <div class="abs veil"></div>
+  <div id="t4" class="abs sc" data-kind="keys" data-a="ضد لک" data-b="ضد چروک" data-g="b" data-c="k"></div>
+ </div>
+ <div id="pl2" class="abs sc" style="z-index:6"><div id="prod2" class="abs prod"><img src="../assets/cutouts/laboren-spirulina-jar-box.png"></div></div>
+ <svg width="0" height="0" class="abs"><filter id="mb" x="-30%" y="0" width="160%" height="100%"><feGaussianBlur id="mbg" stdDeviation="0 0"/></filter></svg>
+ <div id="s0" class="abs sc" style="z-index:45">
+  <img class="bgimg" id="s0bg" src="../build/v7/set-water/f0001.jpg"><div class="abs glow"></div>
+  <div id="leaves" class="abs" style="left:0;top:0;width:1920px;height:548px"></div>
+  <div id="logo" class="abs"><img id="lgLeaf" src="../assets/logos/parts/laboren-leaf.png"><img id="lgWord" src="../assets/logos/parts/laboren-word.png">
+   <img id="lgLines" src="../assets/logos/parts/laboren-lines.png"><img id="lgTag" src="../assets/logos/parts/laboren-tag.png"></div>
+ </div>
+ <div id="card" class="abs"><img src="../assets/logos/razavipour-icon-from-video.png"><div class="bar"></div>
+  <div><div class="c1">داروخانه شبانه روزی</div><div class="c2">دکتر رضوی پور</div></div></div>
+</div>
+<script>
+const TOTAL=15, FPS=30;
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const pr=(t,a,b)=>cl((t-a)/(b-a));
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eo=x=>1-Math.pow(1-x,3);
+function bz(x1,y1,x2,y2){const B=(t,a,b)=>3*a*t*(1-t)*(1-t)+3*b*t*t*(1-t)+t*t*t;return x=>{if(x<=0)return 0;if(x>=1)return 1;let lo=0,hi=1,t=x;
+ for(let i=0;i<28;i++){t=(lo+hi)/2;if(B(t,x1,x2)<x)lo=t;else hi=t;}return B(t,y1,y2);};}
+const soft=bz(.22,.9,.24,1), glide=bz(.45,0,.2,1);
+// ---- text: one word per glass pane, auto-sized to the pane (usable spans inside the mullion bands)
+const P={4:[1146,1497],5:[1557,1900]}, PAD=28, G='#231f20', K='#7d5a1f', GOLD='#d2ac67', PILL2='#8c6424';
+function mk(L,txt,pane,cy,cap,col,pad){const e=document.createElement('div');e.className='w';e.textContent=txt;e.style.fontSize=cap+'px';e.style.color=col;L.append(e);
+ return {e,L,pane,cy,cap,pad:pad||0,fit(){const [a,b]=P[pane];return Math.min(cap,cap*((b-a)-2*this.pad)/e.getBoundingClientRect().width)}};}
+function place(o,s){o.e.style.fontSize=s+'px';const r=o.e.getBoundingClientRect(),[a,b]=P[o.pane];
+ o.x=Math.round((a+b)/2-r.width/2);o.y=Math.round(o.cy-r.height/2);o.wd=r.width;o.ht=r.height;o.e.style.left=o.x+'px';o.e.style.top=o.y+'px';}
+// v7 text style "Laboren gold" (no pills): charcoal words rise from their own mask; a gold glint sweeps across each word
+// (background-clip:text, so Persian joins stay intact); title rows get thin gold rules that open from the centre like the
+// logo's rules; keywords get the logo's gold leaf (mirrored for RTL) growing from the word's first letter.
+const LEAF='../assets/logos/parts/laboren-leaf-icon.png', HI='#d6a443';
+function sheen(o,col){const e=o.e;e.style.color='transparent';e.style.backgroundImage=`linear-gradient(100deg,${col} 0%,${col} 38%,${HI} 50%,${col} 62%,${col} 100%)`;
+ e.style.backgroundSize='320% 100%';e.style.webkitBackgroundClip='text';e.style.backgroundClip='text';e.style.backgroundPosition='100% 0';}
+function mask(o){const m=document.createElement('div');m.className='msk';Object.assign(m.style,{left:(o.x-40)+'px',top:(o.y-60)+'px',width:(o.wd+80)+'px',height:(o.ht+60+Math.round(o.ht*.45))+'px'});
+ o.L.insertBefore(m,o.e);m.append(o.e);
+ /* background-clip:text paints only inside the box: pad it so dots below the line (چ پ ی) and side overhangs keep their colour */
+ const px=Math.round(parseFloat(o.e.style.fontSize)*.12);o.e.style.padding=`0 ${px}px ${Math.round(o.ht*.42)}px ${px}px`;
+ o.e.style.left=(40-px)+'px';o.e.style.top='60px';o.m=m;}
+// gold brush underline: real brush strokes from Freepik "curl brush stroke set" (assets/stock), tinted Laboren gold; thick end on the right (RTL)
+const BRUSH=[['../assets/stock/brush-wave-1.png',4171/577],['../assets/stock/brush-wave-4.png',3894/600]];let RULE_N=0;
+function rule(o){const [src,ar]=BRUSH[RULE_N++%BRUSH.length],i=document.createElement('img');i.src=src;
+ const w=Math.round(o.wd+14),h=Math.round(w/ar*1.0);
+ Object.assign(i.style,{position:'absolute',left:(o.x-7)+'px',top:Math.round(o.y+o.ht+o.ht*.08)+'px',width:w+'px',height:h+'px'});o.L.append(i);o.bar=i;}
+function leaf(o){const i=document.createElement('img');i.src=LEAF;const h=Math.round(o.ht*.40),w=Math.round(h*370/200),R=Math.min(o.x+o.wd+w*.18,P[o.pane][1]-6)-w*.68;
+ Object.assign(i.style,{position:'absolute',height:h+'px',width:w+'px',left:Math.round(R-w)+'px',top:Math.max(8,Math.round(o.y-h*.62))+'px',transform:'scaleX(-1)'});o.L.append(i);o.leaf=i;}
+function stT(o,col,withRule){sheen(o,col);mask(o);if(withRule)rule(o);o.st=3;}
+function stK(o,col){sheen(o,col);mask(o);leaf(o);o.st=1;}
+function build(el){el.innerHTML='';const W=[];
+ if(el.dataset.kind==='name'||el.dataset.kind==='endcard'){const end=el.dataset.kind==='endcard',cy1=end?150:132,cy2=end?348:330;
+  const a=mk(el,'کرم',5,cy1,160,G,10),b=mk(el,'جلبک',4,cy1,160,G,10),c=mk(el,'اسپیرولینا',4,cy2,120,K,8);
+  let s=Math.min(a.fit(),b.fit());place(a,s);
+  if(end){const ov=a.ht*.40*1.85*.18,[p0,p1]=P[5],M=26;if(a.wd+ov>(p1-p0)-2*M)s*=((p1-p0)-2*M)/(a.wd+ov);place(a,s);a.x-=Math.round(ov/2);a.e.style.left=a.x+'px';}
+  place(b,s);place(c,c.fit());if(end){stK(a,G);stT(b,G,false);}else{stT(a,G,true);stT(b,G,true);}stT(c,K,false);c.glint=1;W.push([a],[b],[c]);}
+ else if(el.dataset.a.includes(' C')){const M=16;
+  const a=mk(el,'ویتامین',5,0,170,G,M),c=mk(el,'C',5,0,170,G,M),b=mk(el,el.dataset.b,4,0,170,G,M);
+  c.e.style.fontFamily="LatC";
+  const fitK=o=>{const [p0,p1]=P[o.pane];place(o,100);return 100*((p1-p0)-2*M)/(o.wd+o.ht*.40*1.85*.18);};
+  const s=Math.min(fitK(a),fitK(b),170);place(a,s);place(c,s*1.5);
+  a.cy=205;c.cy=a.cy+a.ht*.5+c.ht*.36;b.cy=(a.cy+c.cy)/2;const sb=Math.min(fitK(b),s*1.3);place(a,s);place(c,s*1.5);place(b,sb);
+  a.x-=Math.round(a.ht*.40*1.85*.18/2);a.e.style.left=a.x+'px';
+  stK(a,G);stT(c,G,false);stK(b,G);a.glint=1;W.push([a],[c],[b]);}
+ else{/* two-word keywords (ضد لک / ضد چروک): one line each, both the same size, as big as the longer one allows in its pane */
+  const M=8,a=mk(el,el.dataset.a,5,250,170,G,M),b=mk(el,el.dataset.b,4,250,170,G,M);
+  for(const o of [a,b])o.e.style.wordSpacing='-.04em';
+  const fitK=o=>{const [p0,p1]=P[o.pane];place(o,100);return 100*((p1-p0)-2*M)/(o.wd+o.ht*.40*1.85*.18);};
+  const s=Math.min(fitK(a),fitK(b),150);
+  for(const o of [a,b]){place(o,s);o.x-=Math.round(o.ht*.40*1.85*.18/2);o.e.style.left=o.x+'px';stK(o,G);}
+  if(el.dataset.g)(el.dataset.g==='a'?a:b).glint=1;W.push([a],[b]);}
+ el._w=W;}
+function animO(o,t,t0){const e=o.e;
+ const r=soft(pr(t,t0,t0+1.05)),f=glide(pr(t,t0,t0+.6));
+ e.style.transform=`translateY(${((1-r)*22).toFixed(2)}%)`;e.style.opacity=f.toFixed(3);e.style.filter=f<1?`blur(${((1-f)*10).toFixed(2)}px)`:'none';
+ if(o.glint){const g=glide(pr(t,t0+.75,t0+1.75));e.style.backgroundPosition=`${(g*100).toFixed(2)}% 0`;}
+ if(o.bar){const q=soft(pr(t,t0+.3,t0+1.2));o.bar.style.clipPath=`inset(0 0 0 ${((1-q)*100).toFixed(2)}%)`;}
+ if(o.leaf){const l=soft(pr(t,t0+.5,t0+1.4));o.leaf.style.clipPath=`circle(${(l*125).toFixed(2)}% at 84% 59%)`;o.leaf.style.opacity=pr(t,t0+.5,t0+.7);
+  o.leaf.style.transformOrigin='84% 59%';o.leaf.style.transform=`scaleX(-1) rotate(${((1-l)*-14).toFixed(2)}deg)`;}}
+// groups enter right-to-left in reading order (pane 5 first); words never slide sideways
+function textIn(el,t,start,stagger){if(el._panel){const q=eo(pr(t,start-.45,start+.05));el._panel.style.clipPath=q>=1?'none':`inset(0 0 0 ${(1-q)*100}% round 36px)`;}
+ el._w.forEach((g,i)=>g.forEach(o=>animO(o,t,start+i*stagger)));}
+// soft-edged right->left wipe: scene visible to the right of the edge
+function wipe(el,t,a,b){const q=eio(pr(t,a,b));if(q<=0){el.style.display='none';return;}el.style.display='block';
+ if(q>=1){el.style.webkitMaskImage=el.style.maskImage='none';return;}
+ const x=2100-q*2280; const m=`linear-gradient(90deg,transparent ${x-90}px,#000 ${x+90}px)`;el.style.webkitMaskImage=m;el.style.maskImage=m;}
+async function frame(img,dir,n,i){i=Math.max(1,Math.min(n,i));const src=`../build/mp/${dir}/f${String(i).padStart(4,'0')}.jpg`;
+ if(!img.src.endsWith(src.slice(2))){img.src=src;try{await img.decode()}catch(e){}}}
+// product travel: the object slides right->left (ease-out, motion blur) and drags the next scene in behind it.
+const START=1912,eq=x=>1-Math.pow(1-x,4);
+function travel(t,T0,T1){const e=eq(pr(t,T0,T1)),ep=eq(pr(t-1/FPS,T0,T1)),dx=(1-e)*START;return {e,dx,vel:Math.abs((1-ep)*START-dx)};}
+function keepLeft(el,Bd){if(Bd<=-200){el.style.display='none';return;}const m=`linear-gradient(90deg,#000 ${Bd-90}px,transparent ${Bd+90}px)`;el.style.webkitMaskImage=m;el.style.maskImage=m;}
+async function renderMain(t){
+ // v3 order (each scene once): 0-3 drop | 3-6.5 pink jar close-up | 6.5-9.5 swatch | 9.5-15 podium, final hold
+ await frame($('dropimg'),'../v7/powder-cream',190,Math.floor((0.3+t*1.4)*24)+1);   // v7 Flow r2: spirulina powder settles on the cream (graded greener: grade-powder.py)
+ await frame($('swimg'),'../v7/drop-sun',190,Math.floor((0.4+(t-6.5)*1.35)*24)+1);   // v7 Flow: spirulina drop, warm sun
+ const si=Math.floor(Math.max(0,(t-9.5)*0.8)*24)+1;await frame($('setimg'),'../v7/set-water',190,si);const pan=0;   // v7 Flow r2 set: water caustics + spirulina dish, locked camera
+ $('v1').style.opacity=eio(pr(t,.2,1.0));
+ textIn($('t1'),t,.7,.28);
+ // T1 3.0-3.95: the big jar travels in and drags the pink plate behind it
+ const j=travel(t,3.0,3.95),push=eio(pr(t,4.0,6.4));
+ $('s3').style.display=t>=3.0?'block':'none';
+ $('s1').style.display='block';keepLeft($('s1'),125+j.dx+420-700*j.e);
+ $('pl1').style.display=(t>=3.0&&t<7.3)?'block':'none';
+ $('jar').style.transform=`translateX(${j.dx}px) scale(${1+.035*push})`;$('jar').style.transformOrigin='45% 60%';
+ textIn($('t3'),t,4.15,.35);
+ // T2 6.5-7.2: swatch wipes in from the right
+ if(t<9.5){wipe($('s4'),t,6.5,7.2);}
+ textIn($('t4'),t,7.25,.3);
+ // T3 9.5-10.45: box + jar travel onto the podium and drag the set in behind them
+ const k=travel(t,9.5,10.45);
+ $('s5').style.display=t>=9.5?'block':'none';$('pl2').style.display=t>=9.5?'block':'none';
+ if(t>=9.5){$('s4').style.display='block';keepLeft($('s4'),157+k.dx+174-500*k.e);}
+ $('prod2').style.transform=`translateX(${k.dx+pan}px)`;$('sh5').style.transform=`translateX(${pan}px)`;
+ $('sh5').style.opacity=pr(t,10.1,10.55);
+ const mv=t<6?j.vel:k.vel;$('mbg').setAttribute('stdDeviation',`${Math.min(30,mv*.22).toFixed(2)} 0`);
+ $('jar').style.filter=(t<6&&j.vel>.5)?'url(#mb)':'none';$('prod2').style.filter=(t>=9&&k.vel>.5)?'url(#mb)':'none';
+ const q5=eo(pr(t,10.6,11.3));$('lab5').style.opacity=q5;$('lab5').style.transform=`scale(${.9+.1*q5})`;
+ textIn($('t5'),t,11.35,.25);
+ const qc=eo(pr(t,.15,.85));$('card').style.transform=`translateX(${(1-qc)*380}px)`;
+}
+// v6: logo intro 0-LG, then the v5 timeline time-warped into the remaining 12.6s (final hold stays ~2.3s)
+// v12 intro (0-3.0): gold leaves drift in the space around, one flies in and settles as the logo's leaf, then wordmark, rules, tagline
+const LG=3.0, WN=[0,2.67,5.43,7.81,12.0], WO=[0,3,6.5,9.5,15];
+function warp(t){if(t<LG)return 0;const u=t-LG;for(let i=1;i<WN.length;i++)if(u<=WN[i])return WO[i-1]+(u-WN[i-1])*(WO[i]-WO[i-1])/(WN[i]-WN[i-1]);return 15;}
+// scattered leaves: centre x,y, width, rotation, blur (depth), drift dx,dy, mirrored, fade-in delay. Each kept inside one glass pane.
+const LV=[[150,118,92,-24,2.2,34,16,0,.05],[226,404,62,38,0,22,-24,1,.22],[585,352,112,14,0,26,8,1,.12],[1004,455,70,-48,2.6,-18,-14,0,.3],
+ [1296,108,96,58,1.2,-26,18,1,.08],[1392,410,66,-12,0,-16,-20,0,.26],[1724,214,104,-34,3,-30,14,1,.16],[914,70,54,24,3.2,10,14,0,.34]];
+function buildLeaves(){const L=$('leaves');L.innerHTML='';for(const v of LV){const i=document.createElement('img');i.src=LEAF;
+ Object.assign(i.style,{position:'absolute',width:v[2]+'px',left:(v[0]-v[2]/2)+'px',top:(v[1]-v[2]*200/370/2)+'px',filter:v[4]?`blur(${v[4]}px)`:'none',transformOrigin:'50% 50%'});L.append(i);}}
+// hero leaf path: from upper-left of pane 2, arcing over to its place in the logo (leaf centre in screen ~ 888,242)
+const HL={x0:470-888,y0:150-242,cx:-120,cy:-210,r0:-58,s0:.55};
+function logo(t){const s0=$('s0');
+ const q=eio(pr(t,2.75,3.45));if(q>=1){s0.style.display='none';return;}s0.style.display='block';
+ const x=2100-q*2280;const m=q<=0?'none':`linear-gradient(90deg,#000 ${x-90}px,transparent ${x+90}px)`;s0.style.webkitMaskImage=m;s0.style.maskImage=m;
+ $('logo').style.transform=`scale(${(1+.035*pr(t,0,3.0)).toFixed(4)})`;
+ [...$('leaves').children].forEach((e,k)=>{const v=LV[k],fi=glide(pr(t,v[8],v[8]+.5)),fo=glide(pr(t,1.2+k*.04,1.85+k*.04)),d=soft(pr(t,0,2.2));
+  const sw=Math.sin(t*1.6+k*1.3)*7;e.style.opacity=(fi*(1-fo)*(v[4]>2?.6:.9)).toFixed(3);
+  e.style.transform=`translate(${(v[5]*d+v[5]*.6*fo).toFixed(1)}px,${(v[6]*d+v[6]*.6*fo).toFixed(1)}px) rotate(${(v[3]+sw).toFixed(1)}deg) scaleX(${v[7]?-1:1})`;});
+ // hero leaf: appears with the others, then flies along a curve and settles with a soft overshoot
+ const lp=$('lgLeaf'),fa=glide(pr(t,.1,.45)),k=soft(pr(t,.55,1.45)),u=1-k;
+ const bx=u*u*HL.x0+2*u*k*HL.cx, by=u*u*HL.y0+2*u*k*HL.cy, set=pr(t,1.25,1.75), wob=Math.sin(set*Math.PI*2)*(1-set)*5;
+ lp.style.clipPath='none';lp.style.opacity=fa.toFixed(3);lp.style.transformOrigin='41% 30%';
+ lp.style.transform=`translate(${(bx/1.0).toFixed(1)}px,${by.toFixed(1)}px) rotate(${(HL.r0*u+wob+Math.sin(t*1.6)*6*u).toFixed(2)}deg) scale(${(HL.s0+(1-HL.s0)*k).toFixed(4)})`;
+ const w=eo(pr(t,1.45,2.0));$('lgWord').style.opacity=w;$('lgWord').style.transform=`translateY(${((1-w)*16).toFixed(2)}px)`;$('lgWord').style.filter=`blur(${((1-w)*6).toFixed(2)}px)`;
+ const l=soft(pr(t,1.75,2.3));$('lgLines').style.clipPath=`inset(0 0 0 ${((1-l)*100).toFixed(2)}%)`;
+ const g=eo(pr(t,2.0,2.45));$('lgTag').style.opacity=g;$('lgTag').style.transform=`translateY(${((1-g)*8).toFixed(2)}px)`;}
+async function render(t){logo(t);await renderMain(warp(t));
+ const qc=eo(pr(t,.15,.85));$('card').style.transform=`translateX(${(1-qc)*380}px)`;}
+window.TOTAL=TOTAL;
+window.ready=document.fonts.load('100px LatC','C').then(()=>document.fonts.load('100px KL','کرم جلبک اسپیرولینا ویتامین C کلاژن ضد لک چروک').then(()=>document.fonts.ready))
+ .then(()=>{buildLeaves();['t1','t3','t4','t5'].forEach(id=>build($(id)));return Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));});
+</script></body></html>

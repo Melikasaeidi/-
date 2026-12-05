@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<!-- Font round 6 (4 Dec 2026), for the new "masterpiece" teaser: billboard copy, one bold keyword per glass pane.
+     ?f=<family>&beat=name|keys . Each word is auto-sized (cap 170px) to fit its pane; mullions x=370,780,1185,1575. -->
+<style>
+@font-face{font-family:Cocon;src:url("../fonts/CoconNextArabic-Bold.otf")}
+@font-face{font-family:Kaff;src:url("../fonts/29LT Kaff-Black.ttf")}
+@font-face{font-family:Kalameh;src:url("file:///D:/claude/MeliExp/library/fonts/KALAMEH-BLACK.TTF")}
+@font-face{font-family:Dana;src:url("file:///D:/claude/MeliExp/library/fonts/Fonts-pack-oct18/Dana%20font%20family/Dana-Black.ttf")}
+@font-face{font-family:Morabba;src:url("file:///D:/claude/MeliExp/library/fonts/ehsan_edits%20font%20Pack/Morabba-Heavy.ttf")}
+@font-face{font-family:Yekan;src:url("file:///D:/claude/MeliExp/library/fonts/Fonts-pack-oct18/iranyekan/IRANYekanExtraBlack.ttf")}
+@font-face{font-family:Peyda;src:url("file:///D:/claude/MeliExp/library/fonts/ehsan_edits%20font%20Pack/Peyda-Black.ttf")}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:548px;overflow:hidden}
+#stage{position:relative;width:1920px;height:548px;overflow:hidden;background:
+ radial-gradient(30% 75% at 17% 60%,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 75%),
+ radial-gradient(120% 140% at 40% 50%,#c6e3d6 0%,#b7d9cb 50%,#9cc6b4 100%)}
+#prod{position:absolute;left:28px;top:118px;width:580px}
+.w{position:absolute;white-space:nowrap;line-height:1;color:#123f3c}
+.k{color:#a8407a}
+.guide{position:absolute;top:0;bottom:0;width:30px;background:rgba(0,0,0,.10)}
+#card{position:absolute;right:26px;bottom:24px;width:300px;height:74px;background:#fff;border-radius:14px;box-shadow:0 8px 24px rgba(60,30,10,.18)}
+</style></head><body><div id="stage">
+<img id="prod" src="../assets/cutouts/laboren-spirulina-jar-box.png">
+<div class="guide" style="left:355px"></div><div class="guide" style="left:765px"></div>
+<div class="guide" style="left:1170px"></div><div class="guide" style="left:1560px"></div>
+<div id="card"></div>
+</div>
+<script>
+const q=new URLSearchParams(location.search), F=q.get('f'), beat=q.get('beat');
+// usable pane spans (inside the 30px mullion bands)
+const P={3:[800,1165],4:[1205,1545],5:[1600,1900]};
+const st=document.getElementById('stage');
+function word(txt,pane,cy,cap,cls){const e=document.createElement('div');e.className='w '+(cls||'');e.textContent=txt;e.style.fontFamily=F;e.style.fontSize=cap+'px';st.append(e);
+ return {e,pane,cy,fit(){const [a,b]=P[pane];return Math.min(cap,cap*(b-a)/e.getBoundingClientRect().width)}};}
+function place(o,size){const e=o.e;e.style.fontSize=size+'px';const r=e.getBoundingClientRect();const [a,b]=P[o.pane];
+ e.style.left=((a+b)/2-r.width/2)+'px';e.style.top=(o.cy-r.height/2)+'px';}
+window.ready=document.fonts.load('100px '+F,'کرم جلبک اسپیرولینا ضد لک چروک').then(()=>{
+ if(beat==='name'){
+  const a=word('کرم',5,120,170),b=word('جلبک',4,120,170),c=word('اسپیرولینا',4,330,170,'k');
+  const s1=Math.min(a.fit(),b.fit());place(a,s1);place(b,s1);const s2=c.fit();place(c,s2);
+  window.sizes=[s1,s2];
+ }else{
+  const a=word('ضد لک',5,215,190,'k'),b=word('ضد چروک',4,215,190,'k');
+  const s=Math.min(a.fit(),b.fit());place(a,s);place(b,s);window.sizes=[s];
+ }
+ return true;});
+</script></body></html>

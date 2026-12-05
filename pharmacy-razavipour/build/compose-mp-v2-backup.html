@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<!-- Masterpiece teaser v1 (4 Dec 2026). 1920x548, 15s, 30fps. Font: Cocon Next Bold (Melika, 4 Dec). v2: title = style 3 (bar draws R->L, word rises from under it); keywords = style 1 (pill opens R->L, white word rises in).
+     Beats (one big change each, text always in panes 4-5, every move right->left):
+       0-3.0   S1 Flow drop: green spirulina drop into lilac cream            | کرم جلبک / اسپیرولینا
+       3.0-3.95 product travels R->L and drags S2 in behind it
+       3.0-6.5 S2 Flow empty mint set, product lands on podium, Laboren logo  | same title (stays put)
+       6.5-9.6 S3 pink plate + big jar close-up (colour swap)                 | ویتامین C / کلاژن
+       9.0-12.2 S4 Flow cream swatch                                          | ضد لک / ضد چروک
+       11.6-15 S5 set frozen, product on podium, logo, still for ~3s          | کرم جلبک / اسپیرولینا
+     Mullions x = 370, 780, 1185, 1575. Words auto-sized (DOM) to fit their pane. -->
+<style>
+@font-face{font-family:KL;src:url("../fonts/CoconNextArabic-Bold.otf")}
+@font-face{font-family:YekanB;src:url("../fonts/YekanBakh-Bold.ttf")}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:548px;overflow:hidden;background:#b7d9cb}
+.abs{position:absolute}
+#stage{position:relative;width:1920px;height:548px;overflow:hidden}
+.sc{inset:0;overflow:hidden}
+.bgimg{position:absolute;left:0;top:0;width:1920px;height:548px;display:block}
+.w{position:absolute;white-space:nowrap;line-height:1.15;font-family:KL}
+.pill{position:absolute;border-radius:30px}
+.ubar{position:absolute;height:12px;border-radius:6px}
+.msk{position:absolute;overflow:hidden}
+.g{color:#123f3c}.k{color:#a8407a}
+/* S1 drop: mint veil behind the text panes */
+.veil{inset:0;background:linear-gradient(90deg,rgba(214,238,230,0) 52%,rgba(214,238,230,.86) 66%,rgba(214,238,230,.94) 100%)}
+/* product on podium */
+.prod{left:157px;top:62px;width:560px}
+.prod img,.lab img,.jar img{width:100%;display:block}
+.pshadow{left:150px;top:400px;width:560px;height:40px;border-radius:50%;background:radial-gradient(closest-side,rgba(18,63,60,.32),rgba(18,63,60,0));filter:blur(5px)}
+.lab{left:832px;top:200px;width:310px}
+/* S3 pink plate */
+#s3{background:radial-gradient(90% 140% at 30% 55%,#f8dce8 0%,#efc3d6 55%,#e3a9c2 100%)}
+#s3 .ring{left:250px;top:-170px;width:640px;height:640px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#d9efe6,#b7d9cb 70%);opacity:.9}
+.jar{left:125px;top:120px;width:900px}
+.jshadow{left:170px;top:560px;width:820px;height:60px}
+/* S4 swatch veil */
+#s4 .veil{background:linear-gradient(90deg,rgba(214,238,230,0) 50%,rgba(214,238,230,.9) 64%,rgba(214,238,230,.96) 100%)}
+/* pharmacy card (always, inside pane 5) */
+#card{right:26px;bottom:24px;display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:10px 14px 10px 18px;
+ box-shadow:0 8px 24px rgba(60,30,10,.18);direction:rtl;z-index:50}
+#card img{height:54px}
+#card .bar{width:3px;height:44px;background:#8b6fd0;border-radius:2px}
+#card .c1{font:19px YekanB;color:#8a73c9;line-height:1.25}
+#card .c2{font:26px YekanB;color:#5b3a9e;line-height:1.2}
+/* sample watermark: faint ME logos only */
+#wm{inset:-300px;transform:rotate(-12deg);display:grid;grid-template-columns:repeat(7,1fr);gap:120px 90px;align-content:center;opacity:.13;z-index:40}
+#wm div{display:flex;align-items:center}
+#wm img{height:26px}
+#wmc{left:26px;top:22px;opacity:.82;z-index:41}
+#wmc img{height:40px;display:block}
+#pl{z-index:6}
+</style></head><body>
+<div id="stage">
+ <div id="s2" class="abs sc" style="z-index:1">
+  <img class="bgimg" id="setimg" src="../build/mp/set/f0001.jpg">
+  <div id="lab2" class="abs lab"><img src="../assets/logos/laboren-product-style-pink.png"></div>
+  <div id="t2" class="abs sc" data-kind="name"></div>
+ </div>
+ <div id="s1" class="abs sc" style="z-index:5">
+  <img class="bgimg" id="dropimg" src="../build/mp/drop/f0001.jpg">
+  <div class="abs veil" id="v1"></div>
+  <div id="t1" class="abs sc" data-kind="name"></div>
+ </div>
+ <div id="pl" class="abs sc">
+  <div id="sh2" class="abs pshadow"></div>
+  <div id="prod2" class="abs prod"><img src="../assets/cutouts/laboren-spirulina-jar-box.png"></div>
+ </div>
+ <div id="s3" class="abs sc" style="z-index:10">
+  <div class="abs ring"></div>
+  <div id="jar" class="abs jar"><img src="../assets/cutouts/laboren-spirulina-jar.png"></div>
+  <div id="t3" class="abs sc" data-kind="vit"></div>
+ </div>
+ <div id="s4" class="abs sc" style="z-index:11">
+  <img class="bgimg" id="swimg" src="../build/mp/swatch/f0001.jpg">
+  <div class="abs veil"></div>
+  <div id="t4" class="abs sc" data-kind="keys" data-a="ضد لک" data-b="ضد چروک" data-c="k"></div>
+ </div>
+ <div id="s5" class="abs sc" style="z-index:12">
+  <img class="bgimg" src="../build/mp/set/f0105.jpg">
+  <div class="abs pshadow"></div>
+  <div class="abs prod"><img src="../assets/cutouts/laboren-spirulina-jar-box.png"></div>
+  <div id="lab5" class="abs lab"><img src="../assets/logos/laboren-product-style-pink.png"></div>
+  <div id="t5" class="abs sc" data-kind="name"></div>
+ </div>
+ <svg width="0" height="0" class="abs"><filter id="mb" x="-30%" y="0" width="160%" height="100%"><feGaussianBlur id="mbg" stdDeviation="0 0"/></filter></svg>
+ <div id="wm" class="abs"></div>
+ <div id="wmc" class="abs"><img src="../assets/card/me-watermark-dark.png"></div>
+ <div id="card" class="abs"><img src="../assets/logos/razavipour-icon-from-video.png"><div class="bar"></div>
+  <div><div class="c1">داروخانه شبانه روزی</div><div class="c2">دکتر رضوی پور</div></div></div>
+</div>
+<script>
+const TOTAL=15, FPS=30;
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const pr=(t,a,b)=>cl((t-a)/(b-a));
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eo=x=>1-Math.pow(1-x,3);
+$('wm').innerHTML=Array.from({length:56},()=>'<div><img src="../assets/card/me-watermark-dark.png"></div>').join('');
+// ---- text: one word per glass pane, auto-sized to the pane (usable spans inside the mullion bands)
+const P={4:[1205,1545],5:[1600,1900]}, PAD=28, G='#123f3c', K='#a8407a';
+function mk(L,txt,pane,cy,cap,col,pad){const e=document.createElement('div');e.className='w';e.textContent=txt;e.style.fontSize=cap+'px';e.style.color=col;L.append(e);
+ return {e,L,pane,cy,cap,pad:pad||0,fit(){const [a,b]=P[pane];return Math.min(cap,cap*((b-a)-2*this.pad)/e.getBoundingClientRect().width)}};}
+function place(o,s){o.e.style.fontSize=s+'px';const r=o.e.getBoundingClientRect(),[a,b]=P[o.pane];
+ o.x=Math.round((a+b)/2-r.width/2);o.y=Math.round(o.cy-r.height/2);o.wd=r.width;o.ht=r.height;o.e.style.left=o.x+'px';o.e.style.top=o.y+'px';}
+// style 3 (title): coloured bar under the word; the word rises from under its own baseline mask
+function st3(o,bar){const m=document.createElement('div');m.className='msk';Object.assign(m.style,{left:(o.x-30)+'px',top:(o.y-40)+'px',width:(o.wd+60)+'px',height:(o.ht+40)+'px'});
+ o.L.insertBefore(m,o.e);m.append(o.e);o.e.style.left='30px';o.e.style.top='40px';
+ const b=document.createElement('div');b.className='ubar';Object.assign(b.style,{left:(o.x+8)+'px',top:(o.y+o.ht+6)+'px',width:(o.wd-16)+'px',background:bar});o.L.append(b);o.bar=b;o.st=3;}
+// style 1 (keywords): rounded pill behind the word, white text. x0/x1 override lets one pill span two panes (ویتامین | C)
+function st1(o,col,x0,x1){const p=document.createElement('div');p.className='pill';const l=x0??(o.x-PAD+8),r=x1??(o.x+o.wd+PAD-8);
+ Object.assign(p.style,{left:l+'px',top:(o.y+o.ht*.06)+'px',width:(r-l)+'px',height:(o.ht*.92)+'px',background:col,boxShadow:'0 10px 26px rgba(18,63,60,.22)'});
+ o.L.insertBefore(p,o.e);o.box=p;o.e.style.color='#fff';o.st=1;}
+function build(el){el.innerHTML='';const W=[];
+ if(el.dataset.kind==='name'){const a=mk(el,'کرم',5,118,160,G),b=mk(el,'جلبک',4,118,160,G),c=mk(el,'اسپیرولینا',4,318,120,K);
+  const s=Math.min(a.fit(),b.fit());place(a,s);place(b,s);place(c,c.fit());st3(a,K);st3(b,K);st3(c,G);W.push([a],[b],[c]);}
+ else if(el.dataset.kind==='vit'){ // row1: one dark-green pill "ویتامین | C" spanning the 4th glass bar; row2: کلاژن
+  const a=mk(el,'ویتامین',5,150,150,'#fff',PAD+6),c=mk(el,'کلاژن',4,352,150,'#fff',PAD);
+  const s=a.fit();place(a,s);const b=mk(el,'C',4,150,150,'#fff');b.e.style.fontSize=(s*1.1)+'px';const rb=b.e.getBoundingClientRect();
+  b.x=Math.round(1545-rb.width-6);b.wd=rb.width;b.ht=rb.height;b.y=Math.round(a.y+(a.ht-rb.height)/2);b.e.style.left=b.x+'px';b.e.style.top=b.y+'px';
+  place(c,Math.min(c.fit(),s));st1(a,G,b.x-PAD+8,a.x+a.wd+PAD-8);b.e.style.color='#fff';st1(c,G);W.push([a,b],[c]);}
+ else{const a=mk(el,el.dataset.a,5,215,190,'#fff',PAD),b=mk(el,el.dataset.b,4,215,190,'#fff',PAD);const s=Math.min(a.fit(),b.fit());place(a,s);place(b,s);st1(a,K);st1(b,K);W.push([a],[b]);}
+ el._w=W;}
+function animO(o,t,t0){const e=o.e;
+ if(o.st===3){const b=eo(pr(t,t0,t0+.4));o.bar.style.clipPath=`inset(0 0 0 ${(1-b)*100}% round 6px)`;const a=eo(pr(t,t0+.15,t0+.7));e.style.transform=`translateY(${((1-a)*110).toFixed(2)}%)`;}
+ else{if(o.box){const a=eo(pr(t,t0,t0+.45));o.box.style.clipPath=a>=1?'none':`inset(0 0 0 ${(1-a)*100}% round 30px)`;}
+  const b=eo(pr(t,t0+.25,t0+.65));e.style.opacity=b;e.style.transform=`translateY(${((1-b)*18).toFixed(2)}px)`;}}
+// groups enter right-to-left in reading order (pane 5 first); words never slide sideways
+function textIn(el,t,start,stagger){el._w.forEach((g,i)=>g.forEach(o=>animO(o,t,start+i*stagger)));}
+// soft-edged right->left wipe: scene visible to the right of the edge
+function wipe(el,t,a,b){const q=eio(pr(t,a,b));if(q<=0){el.style.display='none';return;}el.style.display='block';
+ if(q>=1){el.style.webkitMaskImage=el.style.maskImage='none';return;}
+ const x=2100-q*2280; const m=`linear-gradient(90deg,transparent ${x-90}px,#000 ${x+90}px)`;el.style.webkitMaskImage=m;el.style.maskImage=m;}
+async function frame(img,dir,n,i){i=Math.max(1,Math.min(n,i));const src=`../build/mp/${dir}/f${String(i).padStart(4,'0')}.jpg`;
+ if(!img.src.endsWith(src.slice(2))){img.src=src;try{await img.decode()}catch(e){}}}
+async function render(t){
+ // S1 drop (0-3.95), S2 set (3.0-6.5 then frozen under S3)
+ await frame($('dropimg'),'drop',118,Math.floor(t*FPS)+1);
+ await frame($('setimg'),'set',105,Math.floor((t-3.0)*FPS)+1);
+ $('v1').style.opacity=eio(pr(t,.2,1.0));
+ textIn($('t1'),t,.7,.28);textIn($('t2'),t,.7,.28);
+ // transition 1: product travels right->left and drags the set in behind it (as v12)
+ const T0=3.0,T1=3.95,START=1912,eq=x=>1-Math.pow(1-x,4);
+ const e=eq(pr(t,T0,T1)),ep=eq(pr(t-1/FPS,T0,T1)),dx=(1-e)*START,vel=Math.abs((1-ep)*START-dx);
+ const Bd=157+dx+174-500*e;
+ $('s1').style.display=Bd>-200?'block':'none';
+ const m1=`linear-gradient(90deg,#000 ${Bd-90}px,transparent ${Bd+90}px)`;$('s1').style.webkitMaskImage=m1;$('s1').style.maskImage=m1;
+ $('pl').style.display=(t>=T0&&t<7.3)?'block':'none';
+ $('prod2').style.transform=`translateX(${dx}px)`;
+ $('mbg').setAttribute('stdDeviation',`${Math.min(30,vel*.22).toFixed(2)} 0`);
+ $('prod2').style.filter=vel>.5?'url(#mb)':'none';
+ $('sh2').style.opacity=pr(t,3.6,4.05);
+ const ql=eo(pr(t,4.15,4.85));$('lab2').style.opacity=ql;$('lab2').style.transform=`scale(${.9+.1*ql})`;
+ // S3 pink close-up (wipe in 6.5-7.2); jar comes with the wipe, then a slow push until 9.0
+ wipe($('s3'),t,6.5,7.2);
+ const jq=eo(pr(t,6.5,7.3)),push=eio(pr(t,7.3,9.0));
+ $('jar').style.transform=`translateX(${(1-jq)*700}px) scale(${1+.035*push})`;$('jar').style.transformOrigin='45% 60%';
+ textIn($('t3'),t,7.25,.35);
+ // S4 swatch (wipe in 9.2-9.9)
+ wipe($('s4'),t,9.2,9.9);
+ await frame($('swimg'),'swatch',96,Math.floor((t-9.2)*FPS)+1);
+ textIn($('t4'),t,9.95,.3);
+ // S5 final hold (wipe in 11.9-12.6), title wipes in, then everything still
+ wipe($('s5'),t,11.9,12.6);
+ textIn($('t5'),t,12.6,.28);
+ const q5=eo(pr(t,12.9,13.5));$('lab5').style.opacity=q5;$('lab5').style.transform=`scale(${.9+.1*q5})`;
+ const qc=eo(pr(t,.15,.85));$('card').style.transform=`translateX(${(1-qc)*380}px)`;
+}
+window.TOTAL=TOTAL;
+window.ready=document.fonts.load('100px KL','کرم جلبک اسپیرولینا ویتامین C کلاژن ضد لک چروک').then(()=>document.fonts.ready)
+ .then(()=>{['t1','t2','t3','t4','t5'].forEach(id=>build($(id)));return Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));});
+</script></body></html>

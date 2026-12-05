@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<!-- SOLAMOR logo sting (4 Dec 2026), shared intro/outro for the shampoo and tonic videos.
+     The wordmark is already cut into 11 stencil pieces (build/solamor/pieces); they fly in vertically with motion
+     blur and lock into the word, then a sheen sweeps and the tagline opens from the centre.
+     Placed at scale .312 from x=420 so glass bars x=720 and x=1116 fall in the O|L and M|O letter gaps.
+     ?grid=1 shows the glass bars. ?mode=out plays the outro variant (same build, ends on a slow hold). -->
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:548px;overflow:hidden;background:#000}
+#stage{position:relative;width:1920px;height:548px;overflow:hidden;
+ background:radial-gradient(70% 130% at 48% 46%,#20313a 0%,#101a1f 52%,#06090b 100%)}
+.abs{position:absolute}
+#glow{width:900px;height:900px;border-radius:50%;top:-176px;background:radial-gradient(circle,rgba(190,225,235,.16) 0%,rgba(190,225,235,0) 62%)}
+#floor{left:0;right:0;top:410px;height:138px;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(150,190,200,.05))}
+#logo{left:0;top:0;width:1920px;height:548px;transform-origin:922px 274px}
+#logo img{position:absolute;display:block}
+#sheen{background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0) 40%,rgba(255,255,255,1) 50%,rgba(255,255,255,0) 60%,rgba(255,255,255,0) 100%);
+ background-size:300% 100%;-webkit-mask:url(../build/solamor/word-white.png) 0 0/100% 100% no-repeat;mask:url(../build/solamor/word-white.png) 0 0/100% 100% no-repeat}
+#tag{opacity:0}
+.bar{top:0;bottom:0;width:30px;background:rgba(255,60,60,.45);z-index:9}
+</style></head><body><div id="stage">
+<div id="glow" class="abs"></div><div id="floor" class="abs"></div>
+<div id="logo" class="abs"></div>
+<svg width="0" height="0" style="position:absolute"><defs id="defs"></defs></svg>
+</div>
+<script>
+const q=new URLSearchParams(location.search), MODE=q.get('mode')||'in';
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), pr=(t,a,b)=>cl((t-a)/(b-a));
+const expo=x=>x>=1?1:1-Math.pow(2,-10*x), eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+// pieces in source px (word-white.png is 3222x607), sorted left to right
+const PCS=[["p07",0,2,251,512],["p11",73,532,165,75],["p08",337,2,579,605],["p02",1003,1,36,457],["p10",1004,496,239,111],
+ ["p03",1328,1,420,606],["p09",1490,427,86,180],["p01",1833,0,65,607],["p04",1884,1,303,606],["p05",2273,1,580,606],["p06",2940,1,282,606]];
+const S=.312, X0=420, Y0=124, WW=3222*S, WH=607*S, TAGX=X0+54*S, TAGY=Y0+WH+32, TW=3168*S, TH=254*S;
+const L=$('logo'), defs=$('defs'), P=[];
+PCS.forEach(([f,x,y,w,h],k)=>{
+ const id='mb'+k; defs.insertAdjacentHTML('beforeend',`<filter id="${id}" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur id="${id}g" stdDeviation="0 0"/></filter>`);
+ const im=document.createElement('img');im.src=`../build/solamor/pieces/${f}.png`;
+ Object.assign(im.style,{left:(X0+x*S)+'px',top:(Y0+y*S)+'px',width:(w*S)+'px',height:(h*S)+'px',filter:`url(#${id})`,opacity:0});
+ L.append(im);
+ // alternate from above / below; the short horizontal bits (S tail, L base, A inner) come from the side they hang off
+ const dir=k%2?1:-1;
+ P.push({im,g:null,id,dir,t0:.18+k*.075});});
+const sh=document.createElement('div');sh.id='sheen';sh.className='abs';Object.assign(sh.style,{left:X0+'px',top:Y0+'px',width:WW+'px',height:WH+'px',opacity:0});L.append(sh);
+const tg=document.createElement('img');tg.id='tag';tg.src='../build/solamor/tag-white.png';Object.assign(tg.style,{left:TAGX+'px',top:TAGY+'px',width:TW+'px',height:TH+'px'});L.append(tg);
+if(q.get('grid'))[325,720,1116,1527].forEach(x=>{const b=document.createElement('div');b.className='abs bar';b.style.left=(x-15)+'px';$('stage').append(b);});
+window.ready=Promise.all([...document.images].map(i=>i.decode().catch(()=>{}))).then(()=>{P.forEach(p=>p.g=document.getElementById(p.id+'g'));});
+const DUR=.8, DIST=360;
+async function render(t){
+ // camera: slow push-in, light drifts right to left
+ // no push-in: it would slide letter gaps off the glass bars
+ $('glow').style.left=(1500-900*eio(pr(t,0,TOTAL))-450)+'px';
+ $('glow').style.opacity=.6+.4*eio(pr(t,0,1.2));
+ P.forEach(p=>{const a=pr(t,p.t0,p.t0+DUR),e=expo(a);
+  p.im.style.opacity=cl(a*4);
+  p.im.style.transform=`translateY(${(1-e)*DIST*p.dir}px)`;
+  // blur follows speed: derivative of expo is ln2*10*2^-10a
+  const v=a<=0||a>=1?0:Math.pow(2,-10*a);p.g.setAttribute('stdDeviation',`0 ${(v*26).toFixed(2)}`);
+  // pieces land dim silver, then the sheen lifts them to white
+  p.im.style.filter=`url(#${p.id})`;});
+ const lock=pr(t,1.15,1.6);L.querySelectorAll('img:not(#tag)').forEach(i=>i.style.filter+=` brightness(${.82+.18*lock})`);
+ const s=pr(t,1.2,2.0);sh.style.opacity=s>0&&s<1?1:0;sh.style.backgroundPosition=`${100-100*eio(s)}% 0`;
+ const g=eio(pr(t,1.55,2.25));tg.style.opacity=g;tg.style.clipPath=`inset(0 ${50*(1-g)}% 0 ${50*(1-g)}%)`;tg.style.transform=`translateY(${(1-g)*10}px)`;
+}
+window.TOTAL=MODE==='out'?3.6:3.0;
+</script></body></html>

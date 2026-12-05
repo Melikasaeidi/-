@@ -1,0 +1,105 @@
+<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8">
+<style>
+@font-face{font-family:Cocon;src:url(../fonts/CoconNextArabic-Bold.otf);font-weight:700}
+@font-face{font-family:Mikhak;src:url(../fonts/Mikhak-Black.ttf);font-weight:900}
+@font-face{font-family:Mikhak;src:url(../fonts/Mikhak-Bold.ttf);font-weight:700}
+html,body{margin:0;background:#000}
+#stage{width:1920px;height:548px;position:relative;overflow:hidden;font-family:Mikhak;font-weight:900}
+.kw{position:absolute;white-space:nowrap;line-height:1.3;text-align:center;font-weight:900}
+.guide{position:absolute;top:0;bottom:0;width:6px;background:#ff0033aa}
+</style>
+<div id="stage"></div>
+<script>
+// frames from the venue perspective-corrected measurement (brief.md): P1..P5
+const FR=[[0,295],[355,690],[750,1086],[1146,1497],[1557,1900]];
+const PAL={
+ magenta:{bg:'linear-gradient(90deg,#9a2f6c,#8a2860 60%,#6d1c4b)',ink:'#fff3e6',pill:'#f1d9a0',pillink:'#5b1038',acc:'#f1d9a0',acc2:'#ffd3e6'},
+ purple:{bg:'linear-gradient(90deg,#5d2070,#4b1656 60%,#36103f)',ink:'#fff3fb',pill:'#f29ac2',pillink:'#36103f',acc:'#f4b8dc',acc2:'#e9d3f2'},
+ plum:{bg:'linear-gradient(90deg,#55193a,#431230 60%,#2f0c22)',ink:'#fff3f6',pill:'#e86a9a',pillink:'#fff7fb',acc:'#f6a9cc',acc2:'#ffd9e8'},
+ rose:{bg:'linear-gradient(90deg,#d95b90,#c9497f 60%,#b23b6c)',ink:'#fff7fb',pill:'#4b1656',pillink:'#fff3fb',acc:'#4b1656',acc2:'#fff0f6'},
+ charcoal:{bg:'linear-gradient(90deg,#34303a,#27232d 60%,#1b1820)',ink:'#fff9fb',pill:'#f29ac2',pillink:'#2a1020',acc:'#f29ac2',acc2:'#ffe3f0'},
+};
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const eo=x=>1-Math.pow(1-cl(x),3),eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const back=x=>{x=cl(x);const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const el=x=>{x=cl(x);return x==0?0:x==1?1:Math.pow(2,-9*x)*Math.sin((x*10-.75)*(2*Math.PI)/3)+1};
+const rnd=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+// word placed in frame fi, fitted to frame width
+function word(root,txt,fi,{size=140,css='',pad=0,top=null}={}){
+ const d=document.createElement('div');d.className='kw';d.textContent=txt;d.style.cssText=`font-size:${size}px;${css}`;root.appendChild(d);
+ const [a,b]=FR[fi];const maxW=(b-a)-24-pad*2;
+ let w=d.getBoundingClientRect().width;if(w>maxW){d.style.fontSize=(size*maxW/w)+'px'}
+ w=d.getBoundingClientRect().width;const h=d.getBoundingClientRect().height;
+ d.style.left=((a+b)/2-w/2)+'px';d.style.top=(top??(274-h/2))+'px';d.dataset.fi=fi;return d}
+function box(d,{bg,pad=22,r=26,css=''}){ // background shape behind a word
+ const w=d.getBoundingClientRect(),s=document.createElement('div');
+ s.style.cssText=`position:absolute;left:${parseFloat(d.style.left)-pad}px;top:${parseFloat(d.style.top)+w.height*.1}px;width:${w.width+pad*2}px;height:${w.height*.8}px;background:${bg};border-radius:${r}px;${css}`;
+ d.parentNode.insertBefore(s,d);return s}
+const S={};
+const W2=(p)=>[['جلبک',4],['اسپیرولینا',3]]; // reading order RTL: P5 then P4
+function mkS(name,pal,build,upd){S[name]={pal,build,upd}}
+// 01 pill curtain (her style 1)
+mkS('01-pill-curtain','rose',(r,P)=>{const o=[];W2().forEach(([t,f])=>{const d=word(r,t,f,{css:`color:${P.pillink}`,pad:18});const b=box(d,{bg:P.pill,pad:18,r:30});o.push([d,b])});return o},
+ (o,t)=>o.forEach(([d,b],i)=>{const u=eio((t-i*.3)/.7);b.style.clipPath=`inset(0 0 0 ${(1-u)*100}%)`;const v=eo((t-.3-i*.3)/.6);d.style.opacity=v;d.style.transform=`translateY(${(1-v)*28}px)`}));
+// 02 pill pop
+mkS('02-pill-pop','plum',(r,P)=>{const o=[];W2().forEach(([t,f])=>{const d=word(r,t,f,{css:`color:${P.pillink}`,pad:18});const b=box(d,{bg:P.pill,pad:18,r:30});o.push([d,b])});return o},
+ (o,t)=>o.forEach(([d,b],i)=>{const u=back((t-i*.25)/.55);const v=cl((t-i*.25)/.1);[d,b].forEach(e=>{e.style.opacity=v;e.style.transform=`scale(${u})`})}));
+// 03 pill wipe fill (text color changes as pill fills)
+mkS('03-pill-fill','purple',(r,P)=>{const o=[];W2().forEach(([t,f])=>{const d=word(r,t,f,{css:`color:${P.ink}`,pad:18});const b=box(d,{bg:P.pill,pad:18,r:30});b.style.transformOrigin='100% 50%';o.push([d,b,P])});return o},
+ (o,t)=>o.forEach(([d,b,P],i)=>{const u=eio((t-i*.3)/.8);b.style.transform=`scaleX(${u})`;d.style.color=u>.55?P.pillink:P.ink}));
+// 04 underline rise (her style 3)
+mkS('04-underline-rise','charcoal',(r,P)=>{const o=[];W2().forEach(([t,f],i)=>{const d=word(r,t,f,{css:`color:${P.ink}`});const w=d.getBoundingClientRect();const ln=document.createElement('div');ln.style.cssText=`position:absolute;left:${parseFloat(d.style.left)}px;width:${w.width}px;top:${parseFloat(d.style.top)+w.height*.93}px;height:14px;border-radius:7px;background:${P.acc};transform-origin:100% 50%`;r.appendChild(ln);const c=document.createElement('div');o.push([d,ln,c])});return o},
+ (o,t)=>o.forEach(([d,ln],i)=>{ln.style.transform=`scaleX(${eio((t-i*.3)/.6)})`;const v=eo((t-.35-i*.3)/.6);d.style.opacity=v;d.style.transform=`translateY(${(1-v)*50}px)`}));
+// 05 marker swipe behind
+mkS('05-marker-swipe','magenta',(r,P)=>{const o=[];W2().forEach(([t,f])=>{const d=word(r,t,f,{css:`color:${P.pillink}`,pad:10});const b=box(d,{bg:P.pill,pad:12,r:6,css:'transform-origin:100% 50%;'});o.push([d,b])});return o},
+ (o,t)=>o.forEach(([d,b],i)=>{b.style.transform=`scaleX(${eio((t-i*.3)/.6)}) skewX(-8deg)`;d.style.opacity=cl((t-i*.3)/.15)}));
+// 06 sticker card (solid label, no stroke)
+mkS('06-sticker-card','rose',(r,P)=>{const o=[];W2().forEach(([t,f])=>{const d=word(r,t,f,{css:`color:#5b1038`,pad:18});const b=box(d,{bg:'#fff7fb',pad:18,r:30,css:'box-shadow:0 8px 0 #0004'});o.push([d,b])});return o},
+ (o,t)=>o.forEach(([d,b],i)=>{const u=back((t-i*.25)/.5);const v=cl((t-i*.25)/.08);[d,b].forEach(e=>{e.style.opacity=v;e.style.transform=`scale(${u}) rotate(${(1-u)*-10}deg)`})}));
+// 07 mask rise
+mkS('07-mask-rise','purple',(r,P)=>{const o=[];W2().forEach(([t,f])=>{const d=word(r,t,f,{css:`color:${P.ink}`});o.push([d])});return o},
+ (o,t)=>o.forEach(([d],i)=>{const u=eio((t-i*.25)/.8);d.style.clipPath=`inset(${(1-u)*100}% 0 0 0)`;d.style.opacity=1}));
+// 08 blur focus
+mkS('08-blur-focus','magenta',(r,P)=>{const o=[];W2().forEach(([t,f])=>{const d=word(r,t,f,{css:`color:${P.ink}`});o.push([d])});return o},
+ (o,t)=>o.forEach(([d],i)=>{const u=eo((t-i*.3)/.9);d.style.opacity=u;d.style.filter=`blur(${(1-u)*26}px)`;d.style.transform=`scale(${1.18-.18*u})`}));
+// 09 curtain wipe RTL
+mkS('09-curtain-wipe','plum',(r,P)=>{const o=[];W2().forEach(([t,f])=>{const d=word(r,t,f,{css:`color:${P.ink}`});o.push([d])});return o},
+ (o,t)=>o.forEach(([d],i)=>{d.style.clipPath=`inset(0 0 0 ${(1-eio((t-i*.25)/.7))*100}%)`}));
+// 10 stamp slam (filled badge, no border)
+mkS('10-stamp-slam','purple',(r,P)=>{const o=[];W2().forEach(([t,f])=>{const d=word(r,t,f,{css:`color:${P.pillink}`,pad:18});const b=box(d,{bg:P.pill,pad:18,r:18});o.push([d,b])});return o},
+ (o,t)=>o.forEach(([d,b],i)=>{const t0=.2+i*.3,u=cl((t-t0)/.2);const sc=u<1?2.6-1.6*eo(u):1;[d,b].forEach(e=>{e.style.opacity=cl(u*3);e.style.transform=`rotate(-4deg) scale(${sc})`})}));
+// 11 flip 3D
+mkS('11-flip-3d','rose',(r,P)=>{r.style.perspective='1200px';const o=[];W2().forEach(([t,f])=>{const d=word(r,t,f,{css:`color:${P.ink};transform-origin:50% 100%`});o.push([d])});return o},
+ (o,t)=>o.forEach(([d],i)=>{const u=eo((t-i*.25)/.7);d.style.opacity=cl(u*3);d.style.transform=`rotateX(${(1-u)*-95}deg)`}));
+// 12 punch zoom
+mkS('12-punch-zoom','charcoal',(r,P)=>{const o=[];W2().forEach(([t,f])=>{const d=word(r,t,f,{css:`color:${P.acc}`});o.push([d])});return o},
+ (o,t)=>o.forEach(([d],i)=>{const u=eo((t-i*.3)/.3);d.style.opacity=u;d.style.transform=`scale(${2.2-1.2*u})`}));
+// 13 elastic drop (vertical)
+mkS('13-elastic-drop','magenta',(r,P)=>{const o=[];W2().forEach(([t,f])=>{const d=word(r,t,f,{css:`color:${P.pill};transform-origin:50% 100%`});o.push([d])});return o},
+ (o,t)=>o.forEach(([d],i)=>{const u=el((t-i*.25)/1.0);d.style.opacity=cl((t-i*.25)/.1);d.style.transform=`translateY(${(1-u)*-260}px) scaleY(${1-(1-u)*.3})`}));
+// 15 night glow (static glow, bold)
+mkS('15-night-glow','purple',(r,P)=>{const o=[];W2().forEach(([t,f])=>{const d=word(r,t,f,{css:`color:#fff;text-shadow:0 0 14px #ff7ac0,0 0 40px #ff3d9a`});o.push([d])});return o},
+ (o,t)=>o.forEach(([d],i)=>{const u=eo((t-i*.3)/.8);d.style.opacity=u}));
+// 16 split reveal (word cut: top slides? no—two halves fade in place)
+mkS('16-split-reveal','plum',(r,P)=>{const o=[];W2().forEach(([t,f])=>{const d=word(r,t,f,{css:`color:${P.ink}`});const d2=d.cloneNode(true);d2.style.color=P.acc;r.appendChild(d2);o.push([d,d2])});return o},
+ (o,t)=>o.forEach(([d,d2],i)=>{const u=eio((t-i*.25)/.8);d.style.clipPath=`inset(0 0 ${50}% 0)`;d2.style.clipPath=`inset(50% 0 0 0)`;d.style.opacity=u;d2.style.opacity=u;const k=(1-u)*40;d.style.transform=`translateY(${-k}px)`;d2.style.transform=`translateY(${k}px)`}));
+// 17 gradient fill rise
+mkS('17-fill-rise','magenta',(r,P)=>{const o=[];W2().forEach(([t,f])=>{const d=word(r,t,f,{css:`color:#ffffff30;`});const d2=word(r,t,f,{css:`color:transparent;background:linear-gradient(0deg,${P.pill},#fff 90%) no-repeat 0 100%/100% 0%;-webkit-background-clip:text;background-clip:text`});o.push([d2])});return o},
+ (o,t)=>o.forEach(([d],i)=>{d.style.backgroundSize=`100% ${eo((t-i*.3)/.9)*100}%`}));
+// 18 capsule glow (soft filled capsule, no outline)
+mkS('18-capsule-glow','charcoal',(r,P)=>{const o=[];W2().forEach(([t,f])=>{const d=word(r,t,f,{css:`color:${P.ink}`,pad:18});const b=box(d,{bg:'#ffffff26',pad:20,r:60,css:'transform-origin:50% 50%;box-shadow:0 0 40px #f29ac255'});o.push([d,b])});return o},
+ (o,t)=>o.forEach(([d,b],i)=>{b.style.transform=`scaleX(${eio((t-i*.3)/.8)})`;d.style.opacity=eo((t-.25-i*.3)/.5)}));
+// 19 shine sweep
+mkS('19-shine-sweep','plum',(r,P)=>{const o=[];W2().forEach(([t,f])=>{const d=word(r,t,f,{css:`color:transparent;background:linear-gradient(105deg,${P.pill} 0 42%,#fff 50%,${P.pill} 58% 100%) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text`});o.push([d])});return o},
+ (o,t)=>o.forEach(([d],i)=>{d.style.opacity=eo((t-i*.25)/.5);d.style.backgroundPosition=(100-eio((t-.4-i*.25)/1.1)*100)+'% 0'}));
+// 20 tag stack: pills alternate colors, pop from baseline
+mkS('20-tag-stack','rose',(r,P)=>{const o=[];[['جلبک',4,P.pill,P.pillink],['اسپیرولینا',3,'#2a0f1a','#fff7fb']].forEach(([t,f,bg,ink])=>{const d=word(r,t,f,{css:`color:${ink}`,pad:18});const b=box(d,{bg,pad:28,r:20,css:'transform-origin:50% 100%'});o.push([d,b])});return o},
+ (o,t)=>o.forEach(([d,b],i)=>{const u=eo((t-i*.3)/.6);b.style.transform=`scaleY(${u})`;d.style.opacity=eo((t-.2-i*.3)/.4)}));
+const q=new URLSearchParams(location.search);
+window.names=Object.keys(S);
+window.setup=async(name,guides)=>{await document.fonts.load('900 100px Mikhak');const st=document.getElementById('stage');st.innerHTML='';const sc=S[name],P=PAL[sc.pal];st.style.background=P.bg;st.style.perspective='none';
+ const r=document.createElement('div');r.style.cssText='position:absolute;inset:0';st.appendChild(r);const o=sc.build(r,P);window.seek=t=>sc.upd(o,t);window.seek(0);
+ if(guides)[325,720,1116,1527].forEach(x=>{const g=document.createElement('div');g.className='guide';g.style.left=(x-3)+'px';st.appendChild(g)});
+ window.checkBoxes=()=>[...r.querySelectorAll('.kw')].filter(e=>e.textContent.trim()).map(e=>{const b=e.getBoundingClientRect();return [Math.round(b.left),Math.round(b.right),Math.round(b.height)]});
+ return true};
+</script></html>

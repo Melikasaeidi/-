@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<!-- v15 (4 Dec 2026): scene 2 on soft mint #b7d9cb (Melika picked option 3): dark green text #123f3c/#1d5a55, pink logo #a8407a, dark ME watermark, white bokeh.
+     v14 (4 Dec 2026): bigger type: title 140px, "اسپیرولینا" 92px (max that fits pane 4), features 76px; Laboren logo 330px.
+     v13 (4 Dec 2026): font Cocon Next Bold (Melika's pick); scene 2 on deep spirulina teal (she disliked the Laboren gold, palette my call): white text, light-pink logo, light ME watermark.
+     v12 (4 Dec 2026): transition at ~3s = the product itself travels right->left and reveals the gold scene behind it (wave wipe removed); title stays put through the change.
+     v11 (4 Dec 2026): v9 motion (calm: still product + bokeh, wipe-only text) + pink logo #a8407a. Melika's pick.
+     v10 (4 Dec 2026): logo pink #a8407a (box pink, a bit deeper for contrast on gold). v6 motion restored (float, bokeh drift, slide-in text) — stutter was only the Claude app preview player; logo stays magenta.
+     v9 (4 Dec 2026): text reveal = wipe only (no slide; old slide went right while wipe went left = left-right jolt); beat B fades out without moving.
+     v8 (4 Dec 2026): Laboren logo magenta #8a2860 (from the box colour, differs from text); background bokeh static.
+     v7 (4 Dec 2026): product stays still after landing (no float).
+     v6 (4 Dec 2026): Laboren logo purple (Melika's choice).
+     v5 (4 Dec 2026): official Laboren logo shape, white like on the product; "اسپیرولینا" 74px to fit pane 4.
+     v4 (4 Dec 2026): Laboren catalog gold bg, very short text, layout on the 5-pane storefront grid.
+     Glass mullions (approx, by eye from venue video): x = 370, 780, 1185, 1575. Text gutter on 1575: P5 words start at 1609, P4 words end at 1541. -->
+<style>
+@font-face{font-family:KB;src:url("../fonts/29LT Kaff-Black.ttf")}
+@font-face{font-family:KS;src:url("../fonts/29LT Kaff-SemiBold.ttf")}
+@font-face{font-family:CB;src:url("../fonts/CoconNextArabic-Bold.otf")}
+@font-face{font-family:YekanB;src:url("../fonts/YekanBakh-Bold.ttf")}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:548px;overflow:hidden;background:#b7d9cb}
+.abs{position:absolute}
+#stage{position:relative;width:1920px;height:548px;overflow:hidden}
+.w{position:absolute;white-space:nowrap;line-height:1}
+.p5{left:1609px}            /* word right of the 4th glass bar */
+.p4{right:379px}            /* word left of the 4th glass bar (ends at x=1541) */
+.tl{font-family:CB;font-size:140px;color:#4b1656}
+.sl{font-family:CB;font-size:76px;color:#4b1656}
+#s2 .tl{color:#123f3c}
+#s2 .sl{color:#1d5a55}
+/* ---------- scene 1: opening clip ---------- */
+#s1{inset:0}
+#open{width:1920px;height:548px;display:block}
+#s1fade{inset:0;background:linear-gradient(90deg,rgba(246,233,247,0) 38%,rgba(246,233,247,.85) 60%,rgba(246,233,247,.95) 100%)}
+/* ---------- scene 2: product on soft spirulina mint (v15, Melika's pick; complement of the pink box) ---------- */
+#s2{inset:0;background:
+ radial-gradient(30% 75% at 17% 60%,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 75%),
+ radial-gradient(120% 140% at 40% 50%,#c6e3d6 0%,#b7d9cb 50%,#9cc6b4 100%)}
+.bok{border-radius:50%;filter:blur(22px)}
+#prod{left:28px;top:118px;width:580px}
+#prod img{width:100%;display:block}
+#refl{left:28px;top:497px;width:580px;transform:scaleY(-1);opacity:.12;
+ -webkit-mask-image:linear-gradient(0deg,#000 0%,transparent 18%);mask-image:linear-gradient(0deg,#000 0%,transparent 18%)}
+#refl img{width:100%;display:block}
+#shadow{left:60px;top:470px;width:540px;height:44px;border-radius:50%;background:radial-gradient(closest-side,rgba(20,60,50,.35),rgba(20,60,50,0));filter:blur(6px)}
+#lab{left:822px;top:180px;width:330px}
+#lab img{width:100%;display:block}
+/* ---------- pharmacy card (always, fully inside pane 5) ---------- */
+#card{right:26px;bottom:24px;display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:10px 14px 10px 18px;
+ box-shadow:0 8px 24px rgba(60,30,10,.18);direction:rtl}
+#card img{height:54px}
+#card .bar{width:3px;height:44px;background:#8b6fd0;border-radius:2px}
+#card .c1{font:19px YekanB;color:#8a73c9;line-height:1.25}
+#card .c2{font:26px YekanB;color:#5b3a9e;line-height:1.2}
+/* ---------- sample watermark: faint ME logos only ---------- */
+#wm,#wm2{inset:-300px;transform:rotate(-12deg);display:grid;grid-template-columns:repeat(7,1fr);gap:120px 90px;align-content:center;opacity:.13}
+.wmt div{display:flex;align-items:center}
+.wmt img{height:26px}
+#wm2{opacity:.13}
+#wmc,#wmc2{left:26px;top:22px;opacity:.82}
+#wmc2{opacity:.82}
+#wmc img,#wmc2 img{height:40px;display:block}
+#wipe{left:0;top:0}
+</style></head><body>
+<div id="stage">
+ <div id="s2" class="abs">
+  <div id="boks"></div>
+  <div id="lab" class="abs"><img src="../assets/logos/laboren-product-style-pink.png"></div>
+  <div id="t2" class="abs" style="inset:0">
+   <div class="w tl p5" style="top:30px">کرم</div>
+   <div class="w tl p4" style="top:30px">جلبک</div>
+   <div class="w tl p4" style="top:200px;font-size:92px">اسپیرولینا</div>
+  </div>
+  <div id="bB" class="abs" style="inset:0">
+   <div class="w sl p5" style="top:340px">ویتامین C</div>
+   <div class="w sl p4" style="top:340px">کلاژن</div>
+  </div>
+  <div id="wm2" class="abs wmt"></div>
+  <div id="wmc2" class="abs wmcl"><img src="../assets/card/me-watermark-dark.png"></div>
+  <div id="bC" class="abs" style="inset:0">
+   <div class="w sl p5" style="top:340px">ضد لک</div>
+   <div class="w sl p4" style="top:340px">ضد چروک</div>
+  </div>
+ </div>
+ <div id="s1" class="abs">
+  <img id="open" src="../build/open/f0001.jpg">
+  <div id="s1fade" class="abs"></div>
+  <div id="wm" class="abs wmt"></div>
+  <div id="wmc" class="abs"><img src="../assets/card/me-watermark-dark.png"></div>
+  <div id="t1" class="abs" style="inset:0">
+   <div class="w tl p5" style="top:30px">کرم</div>
+   <div class="w tl p4" style="top:30px">جلبک</div>
+   <div class="w tl p4" style="top:200px;font-size:92px">اسپیرولینا</div>
+  </div>
+ </div>
+ <div id="pl" class="abs" style="inset:0">
+  <div id="shadow" class="abs"></div>
+  <div id="refl" class="abs"><img src="../assets/cutouts/laboren-spirulina-jar-box.png"></div>
+  <div id="prod" class="abs"><img src="../assets/cutouts/laboren-spirulina-jar-box.png"></div>
+ </div>
+ <svg width="0" height="0" class="abs"><filter id="mb" x="-30%" y="0" width="160%" height="100%"><feGaussianBlur id="mbg" stdDeviation="0 0"/></filter></svg>
+ <div id="card" class="abs"><img src="../assets/logos/razavipour-icon-from-video.png"><div class="bar"></div>
+  <div><div class="c1">داروخانه شبانه روزی</div><div class="c2">دکتر رضوی پور</div></div></div>
+</div>
+<script>
+const TOTAL=15, NOPEN=98;
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const pr=(t,a,b)=>cl((t-a)/(b-a));
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eo=x=>1-Math.pow(1-x,3);
+const back=x=>{const c=1.4;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+$('wm').innerHTML=Array.from({length:56},()=>'<div><img src="../assets/card/me-watermark-dark.png"></div>').join('');
+$('wm2').innerHTML=Array.from({length:56},()=>'<div><img src="../assets/card/me-watermark-dark.png"></div>').join('');
+const B=[[120,60,160,'#ffffff',.45],[700,420,120,'#ffffff',.35],[980,40,90,'#ffffff',.35],[1250,470,110,'#ffffff',.3],[560,30,80,'#ffffff',.35]];
+$('boks').innerHTML=B.map((b,i)=>`<div class="abs bok" id="bk${i}" style="width:${b[2]}px;height:${b[2]}px;background:${b[3]};opacity:${b[4]}"></div>`).join('');
+function smooth(x,Wd,amp){const h=548,r=x+Wd;
+ return `M ${x+amp*.6} 0 L ${r} 0 C ${r+amp} ${h*.3}, ${r-amp} ${h*.6}, ${r+amp*.5} ${h} L ${x-amp*.4} ${h} C ${x+amp} ${h*.7}, ${x-amp} ${h*.35}, ${x+amp*.6} 0 Z`;}
+// reveal a group of words right-to-left (RTL reading order: p5 word first)
+function reveal(el,t,start,dur,stagger){[...el.children].forEach((w,i)=>{const q=eo(pr(t,start+i*stagger,start+i*stagger+dur));
+ w.style.clipPath=q>=1?'none':`inset(-40px -10px -40px ${(1-q)*100}%)`;w.style.transform='none';});} // v11: glyphs never move, only the right-to-left wipe
+async function render(t){
+ const fi=Math.min(NOPEN,Math.max(1,Math.floor(t*30)+1));
+ const im=$('open');const src=`../build/open/f${String(fi).padStart(4,'0')}.jpg`;
+ if(!im.src.endsWith(src.slice(2))){im.src=src;try{await im.decode()}catch(e){}}
+ // v12 transition: the product travels right->left (2.9-3.95s) and drags the gold scene in behind it
+ const T0=2.9,T1=3.95,START=1912;
+ const eq=x=>1-Math.pow(1-x,4);
+ const e=eq(pr(t,T0,T1)), ep=eq(pr(t-1/30,T0,T1));
+ const dx=(1-e)*START, vel=Math.abs((1-ep)*START-dx);
+ const Bd=28+dx+174-500*e;
+ $('s1').style.display=Bd>-200?'block':'none';
+ const mk=`linear-gradient(90deg,#000 ${Bd-90}px,transparent ${Bd+90}px)`;
+ $('s1').style.webkitMaskImage=mk;$('s1').style.maskImage=mk;
+ $('s1fade').style.opacity=eio(pr(t,.2,1.0));
+ reveal($('t1'),t,.7,.6,.22);
+ // scene 2
+ B.forEach((b,i)=>{const e=$('bk'+i);e.style.left=b[0]+'px';e.style.top=b[1]+'px'; /* v11: static bokeh */});
+ const land=pr(t,3.55,4.05);
+ $('prod').style.opacity=t<T0?0:1;
+ $('prod').style.transform=`translateX(${dx}px)`;
+ $('mbg').setAttribute('stdDeviation',`${Math.min(30,vel*.22).toFixed(2)} 0`);
+ $('prod').style.filter=vel>.5?'url(#mb)':'none';
+ $('refl').style.opacity=.12*land;$('refl').style.transform=`scaleY(-1)`;
+ $('shadow').style.opacity=land;
+ const ql=eo(pr(t,4.15,4.85));$('lab').style.opacity=ql;$('lab').style.transform=`scale(${.9+.1*ql})`;
+ // beat B: ingredients (5.4 -> 9.3), beat C: benefits (9.8 -> 15)
+ reveal($('bB'),t,5.4,.55,.3);
+ const ob=eio(pr(t,9.2,9.65));$('bB').style.opacity=1-ob;
+ reveal($('bC'),t,9.75,.55,.3);
+ const qc=eo(pr(t,.15,.85));$('card').style.transform=`translateX(${(1-qc)*380}px)`;
+}
+window.TOTAL=TOTAL;
+window.ready=document.fonts.ready.then(()=>Promise.all([...document.images].map(i=>i.decode().catch(()=>{}))));
+</script></body></html>

@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<!-- SOLAMOR shampoo v8, 15 s, 1920x548 (5 Dec 2026). Free sample: faint ME watermark.
+     Melika: real box photos (official renders), new font, natural Flow backgrounds with the focus on the product,
+     new text motions (led-text-kit v4).
+     0-2.6    logo sting (same as v1-v7)
+     2.6-11.1 one real box per type on its own Flow set (ingredient from its box list, left and soft);
+              the box whips round, the cut to the next type happens at full spin speed. 1.7 s per type.
+     11.1-15  the five boxes turn in on the ginkgo ledge, product name + logo.
+     Font: Mikhak Black. Text style: kit v4 «01 bubble 3D» (pop with overshoot, solid extrusion).
+     Backgrounds: assets/flow/solamor-shampoo/*.mp4 -> build/solamor/flowsh/<type>/NNN.jpg (7:2 band). Prompts: flow-prompts-solamor-shampoo.md
+     Glass bars x=325/720/1116/1527: box in pane 3, type words pane 5 then pane 4. ?grid=1 shows the bars. -->
+<style>
+@font-face{font-family:MK;src:url("../fonts/Mikhak-Black.ttf")}
+@font-face{font-family:YekanB;src:url("../fonts/YekanBakh-Bold.ttf")}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:548px;overflow:hidden;background:#000}
+#stage{position:relative;width:1920px;height:548px;overflow:hidden}
+.abs{position:absolute}
+.lay{left:0;top:0;width:1920px;height:548px}
+#bg{inset:0}
+#bgimg{left:0;top:0;width:1920px;height:548px;display:block}
+#halo{width:820px;height:820px;left:508px;top:-120px;border-radius:50%}
+#sting img{position:absolute;display:block}
+#sheen{background:linear-gradient(100deg,rgba(255,255,255,0) 40%,#fff 50%,rgba(255,255,255,0) 60%);background-size:300% 100%;
+ -webkit-mask:url(../build/solamor/word-white.png) 0 0/100% 100% no-repeat;mask:url(../build/solamor/word-white.png) 0 0/100% 100% no-repeat}
+/* 3D box */
+.scene{position:absolute;perspective:1700px;transform-style:preserve-3d}
+.box{position:absolute;left:0;top:0;transform-style:preserve-3d}
+.face{position:absolute;left:0;top:0;backface-visibility:hidden}
+.face img{display:block;width:100%;height:100%}
+.side{background:linear-gradient(180deg,#f1f1f1,#e6e6e6)}
+.shadow{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(20,20,20,.55),rgba(20,20,20,0));filter:blur(4px)}
+.w{position:absolute;white-space:nowrap;line-height:1.3;font-family:MK;transform-origin:50% 60%}
+.ubar{position:absolute;height:12px;border-radius:6px}
+#endlogo{opacity:0}
+/* pharmacy card (always, inside pane 5) */
+#card{right:26px;bottom:24px;display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:10px 14px 10px 18px;
+ box-shadow:0 8px 24px rgba(0,0,0,.22);direction:rtl;z-index:50}
+#card img{height:54px}
+#card .bar{width:3px;height:44px;background:#8b6fd0;border-radius:2px}
+#card .c1{font:19px YekanB;color:#8a73c9;line-height:1.25}
+#card .c2{font:26px YekanB;color:#5b3a9e;line-height:1.2}
+/* sample watermark: faint ME logos only */
+#wm{inset:-300px;transform:rotate(-12deg);display:grid;grid-template-columns:repeat(7,1fr);gap:120px 90px;align-content:center;opacity:.13;z-index:40}
+#wm div{display:flex;align-items:center}
+#wm img{height:26px}
+#wmc{left:26px;top:22px;opacity:.82;z-index:41}
+#wmc img{height:40px;display:block}
+.gbar{top:0;bottom:0;width:30px;background:rgba(255,60,60,.45);z-index:90}
+</style></head><body><div id="stage">
+<div id="bg" class="abs"></div><img id="bgimg" class="abs"><div id="halo" class="abs"></div>
+<div id="boxes" class="abs lay"></div>
+<div id="sting" class="abs lay"></div>
+<div id="txt" class="abs lay"></div>
+<div id="wm" class="abs"></div>
+<div id="wmc" class="abs"><img id="wmci" src="../assets/card/me-watermark-dark.png"></div>
+<div id="card" class="abs"><img src="../assets/logos/razavipour-icon-from-video.png"><div class="bar"></div>
+ <div><div class="c1">داروخانه شبانه روزی</div><div class="c2">دکتر رضوی پور</div></div></div>
+<svg width="0" height="0" style="position:absolute"><defs id="defs"></defs></svg>
+</div>
+<script>
+const q=new URLSearchParams(location.search);
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), pr=(t,a,b)=>cl((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3), eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, expo=x=>x>=1?1:1-Math.pow(2,-10*x);
+const ei=x=>x*x*x;
+const back=x=>{x=cl(x);const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const FPS=30, T_TYPES=2.6, SEG=1.7, T_END=T_TYPES+5*SEG;
+// ---------- types (order approved 4 Dec: «انواع مو» first). ink = type colour from the box, ext = its extrusion
+// base = y of the ledge surface under the box in that Flow band
+const T=[
+ {k:'all',     w:['انواع','مو'],              ink:'#2b3035',ext:'#0d0f11',base:428},
+ {k:'oily',    w:['موهای','چرب'],             ink:'#1f9a46',ext:'#0c4a20',base:470},
+ {k:'dry',     w:['موهای','خشک و\nآسیب‌دیده'], ink:'#e8ae00',ext:'#6b4800',base:498},
+ {k:'colored', w:['موهای','رنگ‌شده'],          ink:'#e0197a',ext:'#6e0a39',base:500},
+ {k:'dandruff',w:['موهای','شوره‌دار'],         ink:'#2f55b8',ext:'#11245a',base:504}];
+const FIRST={ink:'#2b3035',ext:'#0d0f11'};   // «موهای» / «انواع» stay charcoal, the type word takes the box colour
+// ---------- 3D box: front = official photo, sides/top = plain board
+const BW0=376, BH0=1450, DEP=.72; // depth as a share of the width
+function mkBox(parent,k){const sc=document.createElement('div');sc.className='scene';const b=document.createElement('div');b.className='box';sc.append(b);
+ const f={};['front','back','left','right','top'].forEach(n=>{const d=document.createElement('div');d.className='face'+(n==='front'?'':' side');b.append(d);f[n]=d;});
+ const im=document.createElement('img');im.src=`../build/solamor/boxes/${k}-front.png`;f.front.append(im);
+ const sh=document.createElement('div');sh.className='shadow';parent.append(sh);parent.append(sc);return {sc,b,f,sh,k};}
+// place a box: cx = centre x, base = y of its bottom, h = height px, ry = rotateY deg, blur = horizontal motion blur px
+function drawBox(o,cx,base,h,ry,blur,alpha=1,lift=0){const w=h*BW0/BH0, d=w*DEP;
+ o.sc.style.left=(cx-w/2)+'px';o.sc.style.top=(base-h-lift)+'px';o.sc.style.width=w+'px';o.sc.style.height=h+'px';
+ o.sc.style.perspectiveOrigin=`${960-(cx-w/2)}px 40%`;
+ const F=o.f;
+ Object.assign(F.front.style,{width:w+'px',height:h+'px',transform:`translateZ(${d/2}px)`});
+ Object.assign(F.back.style,{width:w+'px',height:h+'px',transform:`rotateY(180deg) translateZ(${d/2}px)`});
+ Object.assign(F.right.style,{width:d+'px',height:h+'px',left:(w-d)/2+'px',transform:`rotateY(90deg) translateZ(${w/2}px)`});
+ Object.assign(F.left.style,{width:d+'px',height:h+'px',left:(w-d)/2+'px',transform:`rotateY(-90deg) translateZ(${w/2}px)`});
+ Object.assign(F.top.style,{width:w+'px',height:d+'px',top:(-d/2)+'px',transform:`rotateX(90deg) translateZ(${d/2}px)`});
+ o.b.style.transformOrigin=`${w/2}px ${h/2}px`;o.b.style.transform=`translateZ(${-d/2}px) rotateY(${ry}deg)`;
+ // light from the left-front: shade every face by its normal
+ const a=ry*Math.PI/180, L=[-.55,0,.84], nrm={front:[0,0,1],back:[0,0,-1],right:[1,0,0],left:[-1,0,0]};
+ for(const n in nrm){const [x,,z]=nrm[n];const wx=x*Math.cos(a)+z*Math.sin(a), wz=-x*Math.sin(a)+z*Math.cos(a);
+  const lum=.66+.38*Math.max(0,wx*L[0]+wz*L[2]);F[n].style.filter=`brightness(${(n==='front'?Math.min(1.02,lum+.08):lum).toFixed(3)})`;}
+ F.top.style.filter='brightness(1.03)';
+ o.sc.style.filter=blur>.5?`url(#bmb) `:'none';$('bmbg').setAttribute('stdDeviation',`${Math.min(9,blur).toFixed(2)} 0`);
+ o.sc.style.opacity=alpha;
+ // contact shadow: as wide as the box looks from the front
+ const vis=Math.abs(w*Math.cos(a))+Math.abs(d*Math.sin(a)), sw=vis*1.9*(1-.35*cl(lift/120));
+ Object.assign(o.sh.style,{left:(cx-sw/2)+'px',top:(base-9)+'px',width:sw+'px',height:'20px',opacity:(alpha*(1-.6*cl(lift/120))).toFixed(3)});}
+// ---------- words: kit v4 «01 bubble 3D», fitted to the pane, pop with overshoot
+const P={1:[0,295],2:[355,690],3:[750,1086],4:[1146,1497],5:[1557,1900]};
+const TX=$('txt');
+const ext=(c,n,dx,dy)=>Array.from({length:n},(_,i)=>`${(dx*(i+1)).toFixed(2)}px ${(dy*(i+1)).toFixed(2)}px 0 ${c}`).join(',');
+function mk(txt,pane,cy,cap,ink,ex){const e=document.createElement('div');e.className='w';e.textContent=txt;if(txt.includes('\n'))Object.assign(e.style,{whiteSpace:'pre',textAlign:'center',lineHeight:1.12});
+ e.style.fontSize=cap+'px';e.style.color=ink;TX.append(e);
+ return {e,pane,cy,cap,ink,ex,fit(){const [a,b]=P[pane];return Math.min(cap,cap*((b-a)-40)/e.getBoundingClientRect().width)}};}
+function place(o,s){o.e.style.fontSize=s+'px';const r=o.e.getBoundingClientRect(),[a,b]=P[o.pane];o.x=Math.round((a+b)/2-r.width/2);o.y=Math.round(o.cy-r.height/2);o.wd=r.width;o.ht=r.height;
+ o.e.style.left=o.x+'px';o.e.style.top=o.y+'px';const n=Math.max(8,Math.round(s/11));o.e.style.textShadow=`${ext(o.ex,n,.8,1)},${n*.9}px ${n*1.6}px ${n*1.5}px rgba(0,0,0,.28)`;}
+function anim(o,t,t0){const x=(t-t0)/.6, u=back(x);o.e.style.opacity=cl(x/.12);o.e.style.transform=`translateY(${(1-u)*40}px) scale(${Math.max(0,u)})`;}
+function show(o,on){o.e.style.display=on?'block':'none';if(o.bar)o.bar.style.display=on?'block':'none';}
+let W=[], E=[];
+// ---------- logo sting (same build as solamor-logo-sting.html)
+const PCS=[["p07",0,2,251,512],["p11",73,532,165,75],["p08",337,2,579,605],["p02",1003,1,36,457],["p10",1004,496,239,111],
+ ["p03",1328,1,420,606],["p09",1490,427,86,180],["p01",1833,0,65,607],["p04",1884,1,303,606],["p05",2273,1,580,606],["p06",2940,1,282,606]];
+const LS=.312, LX=420, LY=124, LW=3222*LS, LH=607*LS;
+const SP=[], ST=$('sting'), defs=$('defs');
+PCS.forEach(([f,x,y,w,h],k)=>{const id='mb'+k;defs.insertAdjacentHTML('beforeend',`<filter id="${id}" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur id="${id}g" stdDeviation="0 0"/></filter>`);
+ const im=document.createElement('img');im.src=`../build/solamor/pieces/${f}.png`;Object.assign(im.style,{left:(LX+x*LS)+'px',top:(LY+y*LS)+'px',width:(w*LS)+'px',height:(h*LS)+'px',filter:`url(#${id})`});
+ ST.append(im);SP.push({im,id,dir:k%2?1:-1,t0:.12+k*.065});});
+defs.insertAdjacentHTML('beforeend','<filter id="bmb" x="-60%" y="-5%" width="220%" height="110%"><feGaussianBlur id="bmbg" stdDeviation="0 0"/></filter>');
+const sh=document.createElement('div');sh.id='sheen';sh.className='abs';Object.assign(sh.style,{left:LX+'px',top:LY+'px',width:LW+'px',height:LH+'px'});ST.append(sh);
+const tg=document.createElement('img');tg.src='../build/solamor/tag-white.png';Object.assign(tg.style,{left:(LX+54*LS)+'px',top:(LY+LH+32)+'px',width:(3168*LS)+'px',height:(254*LS)+'px'});ST.append(tg);
+// ---------- boxes: one hero per type + the family (2-1-2 between the glass bars 325 and 720; «انواع مو» larger in the middle)
+const HERO={}; T.forEach(ty=>HERO[ty.k]=mkBox($('boxes'),ty.k));
+const FAM=[{k:'oily',x:92,s:.84,ry:24},{k:'dry',x:226,s:.9,ry:14},{k:'all',x:522,s:1.06,ry:6},{k:'colored',x:842,s:.9,ry:-10},{k:'dandruff',x:982,s:.84,ry:-20}];
+const FB=FAM.map(f=>({...f,o:mkBox($('boxes'),f.k)}));
+// ---------- background frames
+const NFR={all:54,oily:54,dry:54,colored:54,dandruff:54,end:120};
+function setBg(name,i){i=Math.max(0,Math.min(NFR[name]-1,i));const src=`../build/solamor/flowsh/${name}/${String(i).padStart(3,'0')}.jpg`;
+ const im=$('bgimg');if(im.dataset.s===src)return Promise.resolve();im.dataset.s=src;im.src=src;return im.decode().catch(()=>{});}
+// ---------- setup
+$('wm').innerHTML=Array.from({length:56},()=>'<div><img src="../assets/card/me-watermark-dark.png"></div>').join('');
+window.ready=(async()=>{
+ await document.fonts.load('100px MK',T.map(x=>x.w.join(' ')).join(' ')+' شامپو تقویت‌کننده موی سر');
+ W=T.map(ty=>{const a=mk(ty.w[0],5,236,170,FIRST.ink,FIRST.ext),b=mk(ty.w[1],4,236,170,ty.ink,ty.ext);const s=Math.min(a.fit(),b.fit());place(a,s);place(b,s);return [a,b];});
+ // colour bar under «تقویت‌کننده», left to right = the boxes in the family shot
+ const BAND=['#1f9a46','#e8ae00','#2b3035','#e0197a','#2f55b8'];
+ const seg=`linear-gradient(90deg,${BAND.map((c,i)=>`${c} ${i*20}%,${c} ${(i+1)*20}%`).join(',')})`;
+ const e1=mk('شامپو',5,150,140,'#2b3035','#0d0f11'),e2=mk('تقویت‌کننده',4,150,140,'#2b3035','#0d0f11'),e3=mk('موی سر',5,340,140,'#2b3035','#0d0f11');
+ const s=Math.min(e1.fit(),e2.fit(),e3.fit());[e1,e2,e3].forEach(o=>place(o,s));E=[e1,e2,e3];
+ const u=document.createElement('div');u.className='ubar';Object.assign(u.style,{left:(e2.x+10)+'px',top:(e2.y+e2.ht+4)+'px',width:(e2.wd-20)+'px',background:seg});TX.append(u);e2.bar=u;
+ // black logo next to «موی سر», pane 4
+ const lg=document.createElement('img');lg.id='endlogo';lg.src='../build/solamor/word.png';const lw=300;Object.assign(lg.style,{position:'absolute',left:((P[4][0]+P[4][1])/2-lw/2)+'px',top:(350-lw*607/3222/2)+'px',width:lw+'px'});TX.append(lg);
+ if(q.get('grid'))[325,720,1116,1527].forEach(x=>{const b=document.createElement('div');b.className='abs gbar';b.style.left=(x-15)+'px';$('stage').append(b);});
+ await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));
+ return true;})();
+// ---------- frame
+const BH=392, SPIN=380, END=16;
+function ryAt(u){return END+SPIN*(1-expo(u/1.15))+260*ei(pr(u,SEG-.3,SEG));}   // whip in, settle, whip out into the cut
+let WMT='';
+function wmTone(k){if(k===WMT)return;WMT=k;const src=`../assets/card/me-watermark-${k}.png`;$('wmci').src=src;document.querySelectorAll('#wm img').forEach(i=>i.src=src);}
+function hideBoxes(){for(const k in HERO){HERO[k].sc.style.display='none';HERO[k].sh.style.display='none';}FB.forEach(f=>{f.o.sc.style.display='none';f.o.sh.style.display='none';});}
+async function render(t){
+ const inS=t<T_TYPES, inE=t>=T_END;
+ $('sting').style.display=inS?'block':'none';$('bgimg').style.display=inS?'none':'block';$('halo').style.display=inS?'block':'none';
+ W.forEach(p=>p.forEach(o=>show(o,false)));E.forEach(o=>show(o,inE));$('endlogo').style.display=inE?'block':'none';
+ hideBoxes();
+ let job=Promise.resolve();
+ if(inS){
+  $('bg').style.background='radial-gradient(70% 130% at 48% 46%,#20313a 0%,#101a1f 52%,#06090b 100%)';
+  $('halo').style.background=`radial-gradient(closest-side,rgba(190,225,235,.16),rgba(190,225,235,0))`;$('halo').style.left=(1050-500*eio(pr(t,0,2.6))-410)+'px';
+  SP.forEach((p,k)=>{const a=pr(t,p.t0,p.t0+.75),e=expo(a);
+   const o=pr(t,2.22+k*.025,2.52+k*.025),oe=ei(o);
+   p.im.style.opacity=cl(a*4)*(1-cl(o*1.4));
+   p.im.style.transform=`translateY(${((1-e)*360*p.dir)+(oe*420*-p.dir)}px)`;
+   const vin=a<=0||a>=1?0:Math.pow(2,-10*a), vout=o<=0||o>=1?0:3*o*o;
+   document.getElementById(p.id+'g').setAttribute('stdDeviation',`0 ${(vin*26+vout*16).toFixed(2)}`);
+   p.im.style.filter=`url(#${p.id}) brightness(${.82+.18*pr(t,1.0,1.4)})`;});
+  const s=pr(t,1.05,1.8);sh.style.opacity=s>0&&s<1?1:0;sh.style.backgroundPosition=`${100-100*eio(s)}% 0`;
+  const g=eio(pr(t,1.3,1.95))*(1-pr(t,2.2,2.4));tg.style.opacity=g;tg.style.clipPath=`inset(0 ${50*(1-eio(pr(t,1.3,1.95)))}% 0 ${50*(1-eio(pr(t,1.3,1.95)))}%)`;
+  wmTone('light');
+ } else if(!inE){
+  const kk=Math.min(4,Math.floor((t-T_TYPES)/SEG)), u=t-T_TYPES-kk*SEG, ty=T[kk];
+  job=setBg(ty.k,Math.round(u*FPS));
+  const o=HERO[ty.k];o.sc.style.display='block';o.sh.style.display='block';
+  const ry=ryAt(u), v=Math.abs(ryAt(u+1/FPS)-ry)*FPS;
+  const h=BH*(.94+.06*eo(pr(u,0,.9)));
+  drawBox(o,918,ty.base,h,ry,v/120);
+  W[kk].forEach((w,j)=>{show(w,true);anim(w,t,T_TYPES+kk*SEG+.28+j*.16);});
+  wmTone('dark');
+ } else {
+  const u=t-T_END;
+  job=setBg('end',Math.round(u*FPS));
+  // boxes turn in right to left, staggered, a short drop onto the ledge
+  const order=[4,3,2,1,0];
+  FB.forEach((f,i)=>{const r=order.indexOf(i), t0=r*.11, a=pr(u,t0,t0+.95), e=expo(a);
+   const ry=f.ry+200*(1-e), v=Math.abs((200*(1-expo(pr(u+1/FPS,t0,t0+.95))))-200*(1-e))*FPS;
+   f.o.sc.style.display='block';f.o.sh.style.display='block';
+   const lift=(1-eo(pr(u,t0,t0+.55)))*160;
+   drawBox(f.o,f.x,428,BH*f.s*(1+.015*eio(pr(u,0,3.9))),ry,v/120,cl(a*6),lift);
+   f.o.sc.style.zIndex=f.o.sh.style.zIndex=Math.round(f.s*10);});
+  E.forEach((o,j)=>anim(o,t,T_END+.7+[0,.16,.36][j]));
+  if(E[1].bar){const b=eo(pr(u,1.0,1.45));E[1].bar.style.clipPath=`inset(0 0 0 ${(1-b)*100}% round 6px)`;}
+  const lo=eo(pr(u,1.3,1.85));$('endlogo').style.opacity=lo;$('endlogo').style.transform=`translateY(${(1-lo)*14}px)`;
+  wmTone('dark');
+ }
+ const qc=eo(pr(t,.15,.85));$('card').style.transform=`translateX(${(1-qc)*380}px)`;
+ await job;
+}
+window.TOTAL=15;
+</script></body></html>

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<!-- SOLAMOR tonics, 15 s, 1920x548 (4 Dec 2026). Free sample: faint ME watermark.
+     v3 (Melika): real footage instead of code-drawn drops/beans/arils. Two Veo 3.1 Fast clips from Flow
+     (assets/flow/solamor/str-coffee.mp4, soft-pomegranate.mp4, 1280x720 24fps) are extracted to
+     build/solamor/flow/<clip>/NNN.jpg at 1920x1080 and drawn per frame; the 3D boxes are composited on top.
+     0-4.1    strengthening tonic over the coffee clip (drop lands, box rises, beans fall, side splash)
+     3.85-4.35 dissolve to the pomegranate clip
+     4.1-8    softening tonic over the pomegranate clip (drop lands, crown splash, argan-oil drops)
+     8-12     both boxes; the set splits at the glass bar x=720 (pomegranate left, coffee right);
+              words are features, not «تونیک» again: «استحکام» (P5) + «نرمی» (P4), boxes in the same order (str P3, soft P2)
+     12-15    logo outro, word only (no tagline)
+     Panes 4-5 get a blurred, darkened copy of the footage behind the words (depth of field) so they read from the street.
+     Glass bars x=325/720/1116/1527. ?grid=1 shows the bars. -->
+<style>
+@font-face{font-family:KS;src:url("../fonts/KanunStencil-Black.otf")}
+@font-face{font-family:YekanB;src:url("../fonts/YekanBakh-Bold.ttf")}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:548px;overflow:hidden;background:#000}
+#stage{position:relative;width:1920px;height:548px;overflow:hidden}
+.abs{position:absolute}
+.lay{left:0;top:0;width:1920px;height:548px}
+canvas{display:block}
+/* boxes: real 3D faces, reflected in the liquid */
+.bx{position:absolute;perspective:1700px;perspective-origin:50% 35%;-webkit-box-reflect:below -6px linear-gradient(rgba(0,0,0,0) 62%,rgba(0,0,0,.3))}
+.b3{position:absolute;left:0;top:0;transform-style:preserve-3d}
+.b3>*{position:absolute;backface-visibility:hidden}
+.b3 img{display:block}
+.shd{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),rgba(0,0,0,0));filter:blur(6px)}
+#sting img{position:absolute;display:block}
+#sheen{background:linear-gradient(100deg,rgba(255,255,255,0) 40%,#fff 50%,rgba(255,255,255,0) 60%);background-size:300% 100%;
+ -webkit-mask:url(../build/solamor/word-white.png) 0 0/100% 100% no-repeat;mask:url(../build/solamor/word-white.png) 0 0/100% 100% no-repeat}
+.w{position:absolute;white-space:nowrap;line-height:1.15;font-family:KS;text-shadow:0 2px 18px rgba(0,0,0,.45)}
+.msk{position:absolute;overflow:hidden}
+.ubar{position:absolute;height:12px;border-radius:6px}
+#card{right:26px;bottom:24px;display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:10px 14px 10px 18px;
+ box-shadow:0 8px 24px rgba(0,0,0,.22);direction:rtl;z-index:50}
+#card img{height:54px}
+#card .bar{width:3px;height:44px;background:#8b6fd0;border-radius:2px}
+#card .c1{font:19px YekanB;color:#8a73c9;line-height:1.25}
+#card .c2{font:26px YekanB;color:#5b3a9e;line-height:1.2}
+#wm{inset:-300px;transform:rotate(-12deg);display:grid;grid-template-columns:repeat(7,1fr);gap:120px 90px;align-content:center;opacity:.13;z-index:40}
+#wm div{display:flex;align-items:center}
+#wm img{height:26px}
+#wmc{left:26px;top:22px;opacity:.82;z-index:41}
+#wmc img{height:40px;display:block}
+.gbar{top:0;bottom:0;width:30px;background:rgba(255,60,60,.45);z-index:90}
+</style></head><body><div id="stage">
+<canvas id="ft" class="abs lay" width="1920" height="548"></canvas>
+<div id="boxes" class="abs lay"></div>
+<div id="txt" class="abs lay"></div>
+<div id="dark" class="abs lay"></div>
+<div id="sting" class="abs lay"></div>
+<div id="wm" class="abs"></div>
+<div id="wmc" class="abs"><img id="wmci" src="../assets/card/me-watermark-light.png"></div>
+<div id="card" class="abs"><img src="../assets/logos/razavipour-icon-from-video.png"><div class="bar"></div>
+ <div><div class="c1">داروخانه شبانه روزی</div><div class="c2">دکتر رضوی پور</div></div></div>
+<svg width="0" height="0" style="position:absolute"><defs id="defs"></defs></svg>
+</div>
+<script>
+const q=new URLSearchParams(location.search), $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), pr=(t,a,b)=>cl((t-a)/(b-a)), mix=(a,b,k)=>a+(b-a)*k;
+const eo=x=>1-Math.pow(1-x,3), eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, expo=x=>x>=1?1:1-Math.pow(2,-10*x), ei=x=>x*x*x;
+// ---------- timeline
+const I1=1.0;                  // coffee drop lands (clip 1.4 s)
+const X0=3.85, X1=4.35;        // dissolve coffee -> pomegranate
+const I2=4.7;                  // pomegranate drop lands (clip 2.0 s)
+const E0=8.0, O0=12.0;         // both boxes, outro
+// ---------- footage: frames 001..190 at 24 fps, 1920x1080; oy = vertical offset that puts the liquid surface near the box floor
+const CL={str:{dir:'str-coffee',oy:-250},soft:{dir:'soft-pomegranate',oy:-370}}, NF=190, CACHE={};
+function img(k,i){i=Math.max(1,Math.min(NF,i));const key=k+i;if(!CACHE[key]){const m=new Image();m.src=`../build/solamor/flow/${CL[k].dir}/${String(i).padStart(3,'0')}.jpg`;CACHE[key]=m.decode().then(()=>m);}return CACHE[key];}
+// two neighbouring frames blended, so slowed-down footage stays smooth
+async function clip(k,ct){const f=ct*24, i=Math.floor(f)+1, a=f-Math.floor(f);const [A,B]=await Promise.all([img(k,i),img(k,i+1)]);return {A,B,a};}
+function paint(c,fr,ox,oy,alpha){c.save();c.globalAlpha=alpha;c.drawImage(fr.A,ox,oy);if(fr.a>.02){c.globalAlpha=alpha*fr.a;c.drawImage(fr.B,ox,oy);}c.restore();}
+const BL=document.createElement('canvas');BL.width=1920;BL.height=548;
+// both boxes share ONE set (Melika: the half-and-half background read as two pieces).
+// Melika chose the pomegranate set (4 Dec). DUO='soft': the pomegranate clip simply carries on into the both-boxes scene, slowing from 1x to 0.55x over 7.6-8.6 (no cut);
+// DUO='str': dissolve to the calm end of the coffee clip. ?duo= overrides for comparison.
+const DUO=q.get('duo')||'soft';
+// a copy of the frame with its edge pixels stretched 48 px outwards: blurring it never pulls in transparent pixels,
+// so the blurred layer has no lighter (see-through) rim at the frame edges (v7, Melika saw a too-small rectangle)
+const PD=48, FOC=document.createElement('canvas');FOC.width=1920+2*PD;FOC.height=548+2*PD;
+function padded(){const f=FOC.getContext('2d'),s=$('ft'),W=1920,H=548;f.clearRect(0,0,W+2*PD,H+2*PD);f.drawImage(s,PD,PD);
+ f.drawImage(s,0,0,1,H,0,PD,PD,H);f.drawImage(s,W-1,0,1,H,W+PD,PD,PD,H);f.drawImage(s,0,0,W,1,PD,0,W,PD);f.drawImage(s,0,H-1,W,1,PD,H+PD,W,PD);
+ f.drawImage(s,0,0,1,1,0,0,PD,PD);f.drawImage(s,W-1,0,1,1,W+PD,0,PD,PD);f.drawImage(s,0,H-1,1,1,0,H+PD,PD,PD);f.drawImage(s,W-1,H-1,1,1,W+PD,H+PD,PD,PD);return FOC;}
+function softT(t){if(t<7.6)return 1.0+(t-3.7);const u=Math.min(t-7.6,1);return 4.9+u-.225*u*u+.55*Math.max(0,t-8.6);}
+// ---------- boxes
+const BH=400, BW=Math.round(BH*1000/1780), BD=70, FLOOR=478;
+function mkBox(k){const el=document.createElement('div');el.className='bx';Object.assign(el.style,{width:BW+'px',height:BH+'px'});
+ const sh=document.createElement('div');sh.className='shd';Object.assign(sh.style,{width:(BW*1.5)+'px',height:'34px',left:(-BW*.25)+'px',top:(BH-20)+'px'});el.append(sh);
+ const b=document.createElement('div');b.className='b3';Object.assign(b.style,{width:BW+'px',height:BH+'px'});
+ const fr=document.createElement('img');fr.src=`../build/solamor/tonic/${k}-front.png`;Object.assign(fr.style,{width:BW+'px',height:BH+'px',transform:`translateZ(${BD/2}px)`});
+ const side=(rot,g)=>{const s=document.createElement('div');Object.assign(s.style,{width:BD+'px',height:BH+'px',left:((BW-BD)/2)+'px',background:g,transform:`rotateY(${rot}deg) translateZ(${BW/2}px)`});return s;};
+ const R=side(90,'linear-gradient(90deg,#e9e8e4,#cfcdc8)'), L=side(-90,'linear-gradient(90deg,#d3d1cc,#efeeea)');
+ const tp=document.createElement('div');Object.assign(tp.style,{width:BW+'px',height:BD+'px',top:((BH-BD)/2)+'px',background:'#f4f3f0',transform:`rotateX(90deg) translateZ(${BH/2}px)`});
+ b.append(L,R,tp,fr);el.append(b);$('boxes').append(el);return {el,b,fr,sh};}
+const BX={str:mkBox('str'),soft:mkBox('soft')};
+// warm key light from the footage: the white box picks up a little of the set colour
+function pose(B,x,rise,th,op,blur,tint){B.el.style.display=op>0?'block':'none';if(op<=0)return;
+ B.el.style.left=(x-BW/2)+'px';B.el.style.top=(FLOOR-BH+(1-rise)*46)+'px';B.el.style.opacity=op;
+ B.b.style.transform=`rotateY(${th}deg) scale(${mix(.94,1,rise)})`;B.el.style.filter=blur>.05?`blur(${blur.toFixed(2)}px)`:'none'; // filter on .b3 would flatten the 3D
+ B.fr.style.filter=`brightness(${(.9+.1*Math.cos(th*Math.PI/180)).toFixed(3)}) ${tint}`;B.sh.style.opacity=rise;}
+const TINT={str:'sepia(.16) saturate(1.1)',soft:'sepia(.1) hue-rotate(-12deg) saturate(1.15)'};
+// ---------- words (style 3 of the shampoo film: bar draws right to left, word rises from under its line)
+const P={1:[0,295],2:[355,690],3:[750,1086],4:[1146,1497],5:[1557,1900]}, TX=$('txt');
+function mk(txt,pane,cy,cap,col){const e=document.createElement('div');e.className='w';e.textContent=txt;e.style.fontSize=cap+'px';e.style.color=col;TX.append(e);
+ return {e,pane,cy,cap,fit(){const [a,b]=P[pane];return Math.min(cap,cap*((b-a)-24)/e.getBoundingClientRect().width)}};}
+function place(o,s,bar){o.e.style.fontSize=s+'px';const r=o.e.getBoundingClientRect(),[a,b]=P[o.pane];o.x=Math.round((a+b)/2-r.width/2);o.y=Math.round(o.cy-r.height/2);o.wd=r.width;o.ht=r.height;
+ const m=document.createElement('div');m.className='msk';Object.assign(m.style,{left:(o.x-30)+'px',top:(o.y-40)+'px',width:(o.wd+60)+'px',height:(o.ht+40)+'px'});TX.append(m);m.append(o.e);
+ o.e.style.left='30px';o.e.style.top='40px';o.mask=m;
+ const u=document.createElement('div');u.className='ubar';Object.assign(u.style,{left:(o.x+8)+'px',top:(o.y+o.ht+2)+'px',width:(o.wd-16)+'px',background:bar});TX.append(u);o.bar=u;}
+function anim(o,t,t0,t1){const b=eo(pr(t,t0,t0+.35)),a=eo(pr(t,t0+.12,t0+.6)),xo=ei(pr(t,t1,t1+.35)),xb=ei(pr(t,t1+.1,t1+.4));
+ const on=t>=t0&&t<t1+.45;o.mask.style.display=o.bar.style.display=on?'block':'none';if(!on)return;
+ o.bar.style.clipPath=`inset(0 ${xb*100}% 0 ${(1-b)*100}% round 6px)`;o.e.style.transform=`translateY(${((1-a)+xo)*110}%)`;}
+let W1,W2,W3;
+// ---------- logo sting (same pieces as the shampoo intro)
+const PCS=[["p07",0,2,251,512],["p11",73,532,165,75],["p08",337,2,579,605],["p02",1003,1,36,457],["p10",1004,496,239,111],
+ ["p03",1328,1,420,606],["p09",1490,427,86,180],["p01",1833,0,65,607],["p04",1884,1,303,606],["p05",2273,1,580,606],["p06",2940,1,282,606]];
+const LS=.312, LX=420, LY=180, LW=3222*LS, LH=607*LS, SP=[], ST=$('sting'), defs=$('defs');
+PCS.forEach(([f,x,y,w,h],k)=>{const id='mb'+k;defs.insertAdjacentHTML('beforeend',`<filter id="${id}" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur id="${id}g" stdDeviation="0 0"/></filter>`);
+ const im=document.createElement('img');im.src=`../build/solamor/pieces/${f}.png`;Object.assign(im.style,{left:(LX+x*LS)+'px',top:(LY+y*LS)+'px',width:(w*LS)+'px',height:(h*LS)+'px',filter:`url(#${id})`});
+ ST.append(im);SP.push({im,id,dir:k%2?1:-1,t0:.12+k*.065});});
+const sh=document.createElement('div');sh.id='sheen';sh.className='abs';Object.assign(sh.style,{left:LX+'px',top:LY+'px',width:LW+'px',height:LH+'px'});ST.append(sh);
+$('dark').style.background='radial-gradient(90% 160% at 50% 45%,#1a1416 0%,#08060a 70%,#030204 100%)';
+// ---------- setup
+$('wm').innerHTML=Array.from({length:56},()=>'<div><img src="../assets/card/me-watermark-light.png"></div>').join('');
+window.ready=(async()=>{
+ await document.fonts.load('100px KS','تونیک تقویت‌کننده نرم‌کننده استحکام نرمی');
+ const pair=(a,b,ba,bb)=>{const A=mk(a,5,262,175,'#fff'),B=mk(b,4,262,175,'#fff');const s=Math.min(A.fit(),B.fit());place(A,s,ba);place(B,s,bb);return [A,B];};
+ const AM='#d79a52', RD='#d8364f'; // bar colours = the two boxes (espresso amber, pomegranate red), same in every scene
+ W1=pair('تونیک','تقویت‌کننده',AM,AM);W2=pair('تونیک','نرم‌کننده',RD,RD);
+ W3=pair('استحکام','نرمی',AM,RD);
+ await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));
+ return true;})();
+// ---------- frame
+async function render(t){
+ const c=$('ft').getContext('2d');
+ // footage: coffee 0-4.35 (clip from 0.4 s), pomegranate 3.85-8.6 (drop lands at I2), split set 7.8-12.5 (both slowed)
+ const jobs=[];
+ if(t<X1)jobs.push(clip('str',0.4+t).then(f=>['str',f]));
+ if(DUO==='soft'){if(t>=X0&&t<O0+.5)jobs.push(clip('soft',Math.min(7.85,softT(t))).then(f=>['soft',f]));}
+ else{if(t>=X0&&t<E0+.6)jobs.push(clip('soft',Math.min(7.85,1.0+(t-3.7))).then(f=>['soft',f]));
+  if(t>=E0-.2&&t<O0+.5)jobs.push(clip('str',Math.min(7.85,4.9+(t-E0)*.7)).then(f=>['strE',f]));}
+ const F=Object.fromEntries(await Promise.all(jobs));
+ c.fillStyle='#000';c.fillRect(0,0,1920,548);
+ const xf=eio(pr(t,X0,X1)), ef=eio(pr(t,E0-.2,E0+.6));
+ if(F.str){paint(c,F.str,0,CL.str.oy,1);
+  // the first 2.5 s of the coffee clip show a pale, milky surface: multiply it down to espresso until the ripples darken it
+  const k=.9*(1-pr(0.4+t,2.0,2.9));if(k>0){c.save();c.globalCompositeOperation='multiply';const g=c.createLinearGradient(0,170,0,300);
+   g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(1,`rgba(88,52,28,${k.toFixed(3)})`);c.fillStyle=g;c.fillRect(0,170,1920,378);c.restore();}}
+ if(F.soft)paint(c,F.soft,0,CL.soft.oy,F.str?xf:1);
+ if(F.strE)paint(c,F.strE,0,CL.str.oy,ef); // one set for both boxes: the calm end of the coffee clip, full width
+ // rack focus (v6, Melika: the set pulled the eye more than the products): sharp while each drop falls and lands,
+ // then focus moves to the box and the set goes soft, a little darker and less saturated; it stays soft for both boxes
+ const fz=Math.max(eio(pr(t,I1+.15,I1+1.2))*(1-eio(pr(t,X0-.15,X1))), eio(pr(t,I2+.15,I2+1.2)));
+ if(fz>0){padded();
+  c.save();c.filter=`blur(${(7*fz).toFixed(2)}px) brightness(${(1-.3*fz).toFixed(3)}) saturate(${(1-.3*fz).toFixed(3)})`;c.drawImage(FOC,-PD,-PD);c.restore();}
+ // depth of field behind the words (panes 4-5): blurred, darker copy faded in from x=1110
+ const bc=BL.getContext('2d');bc.clearRect(0,0,1920,548);bc.filter='blur(12px) brightness(.62) saturate(1.1)';bc.drawImage(padded(),-PD,-PD);bc.filter='none';
+ bc.globalCompositeOperation='destination-in';const gm=bc.createLinearGradient(1100,0,1200,0);gm.addColorStop(0,'rgba(0,0,0,0)');gm.addColorStop(1,'#000');
+ bc.fillStyle=gm;bc.fillRect(0,0,1920,548);bc.globalCompositeOperation='source-over';c.drawImage(BL,0,0);
+ // a soft vignette so the band reads as one set on the LED wall
+ const vg=c.createRadialGradient(918,300,200,918,300,1250);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.42)');c.fillStyle=vg;c.fillRect(0,0,1920,548);
+ // boxes
+ const r1=eo(pr(t,I1+.05,I1+1.0)), o1=ei(pr(t,3.55,4.1)), e1=eio(pr(t,E0+.25,E0+1.15));
+ let th1=mix(-30,-14,eio(pr(t,I1,3.55))),op1=r1*(1-o1),rise1=r1*(1-o1*.6),bl1=(1-r1)*6+o1*5;
+ if(t>=E0){th1=mix(-30,-14,e1);op1=e1;rise1=e1;bl1=(1-e1)*5;}
+ th1+=o1*55;pose(BX.str,918,rise1,th1,op1,bl1,TINT.str);
+ const r2=eo(pr(t,I2+.15,I2+1.1)), m2=eio(pr(t,E0-.1,E0+.85));let th2=mix(-30,-14,eio(pr(t,I2,E0)));if(t>=E0)th2=mix(th2,-16,m2);
+ pose(BX.soft,mix(918,522,m2),r2,th2,r2,(1-r2)*6,TINT.soft);
+ // words
+ anim(W1[0],t,I1+.45,3.6);anim(W1[1],t,I1+.63,3.6);
+ anim(W2[0],t,4.5,E0-.2);anim(W2[1],t,4.68,E0-.2);
+ anim(W3[0],t,E0+.6,O0-.05);anim(W3[1],t,E0+.78,O0-.05);
+ // outro: the set goes dark and the logo locks together
+ const dk=eio(pr(t,O0-.05,O0+.4));$('dark').style.opacity=dk;$('dark').style.display=dk>0?'block':'none';
+ const s0=t-O0;$('sting').style.display=s0>0?'block':'none';
+ if(s0>0){SP.forEach((p,k)=>{const a=pr(s0,p.t0,p.t0+.75),e=expo(a);p.im.style.opacity=cl(a*4);
+   p.im.style.transform=`translateY(${(1-e)*360*p.dir}px)`;const vin=a<=0||a>=1?0:Math.pow(2,-10*a);
+   document.getElementById(p.id+'g').setAttribute('stdDeviation',`0 ${(vin*26).toFixed(2)}`);p.im.style.filter=`url(#${p.id}) brightness(${.82+.18*pr(s0,1.0,1.4)})`;});
+  const s=pr(s0,1.05,1.8);sh.style.opacity=s>0&&s<1?1:0;sh.style.backgroundPosition=`${100-100*eio(s)}% 0`;}
+ const qc=eo(pr(t,.15,.85));$('card').style.transform=`translateX(${(1-qc)*380}px)`;
+}
+window.TOTAL=15;
+</script></body></html>

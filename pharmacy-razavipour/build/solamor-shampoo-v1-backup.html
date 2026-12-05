@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<!-- SOLAMOR shampoo, 15 s, 1920x548 (4 Dec 2026). Free sample: faint ME watermark.
+     0-2.6   logo sting (11 stencil pieces lock into the word), pieces fly out on a whip
+     2.6-11.1 one real bottle spins; every fast whip is a hard cut to the next type: background, bottle and type name
+             change at once, then the spin settles (move from pins 1bFbT5ZHL + 6lwnA2nIf). 1.7 s per type.
+     11.1-15 family shot: the five bottles rise and turn to face us, product name + logo.
+     Bottles: cutouts from web photos (drdanyali.com) with the label unwrapped onto a cylinder (solamor-bottle-prep.py).
+     Dandruff bottle = PLACEHOLDER (all-types bottle, type text swapped) until a real photo arrives.
+     Text: only the product name and the type names (Melika: no catalog details in a 15 s ad).
+     Glass bars x=325/720/1116/1527: bottle in pane 3, type words pane 5 then pane 4. ?grid=1 shows the bars. -->
+<style>
+@font-face{font-family:PY;src:url("../fonts/Peyda-Black.ttf")}
+@font-face{font-family:YekanB;src:url("../fonts/YekanBakh-Bold.ttf")}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:548px;overflow:hidden;background:#000}
+#stage{position:relative;width:1920px;height:548px;overflow:hidden}
+.abs{position:absolute}
+.lay{left:0;top:0;width:1920px;height:548px}
+#bg{inset:0}
+#halo{width:820px;height:820px;left:508px;top:-120px;border-radius:50%}
+#floor{left:0;right:0;top:400px;height:148px}
+#shadow{left:828px;top:488px;width:180px;height:30px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.42),rgba(0,0,0,0));filter:blur(5px)}
+#bw{left:0;top:0;transform-origin:0 0}
+canvas{display:block}
+#sting img{position:absolute;display:block}
+#sheen{background:linear-gradient(100deg,rgba(255,255,255,0) 40%,#fff 50%,rgba(255,255,255,0) 60%);background-size:300% 100%;
+ -webkit-mask:url(../build/solamor/word-white.png) 0 0/100% 100% no-repeat;mask:url(../build/solamor/word-white.png) 0 0/100% 100% no-repeat}
+.w{position:absolute;white-space:nowrap;line-height:1.15;font-family:PY}
+.msk{position:absolute;overflow:hidden}
+.ubar{position:absolute;height:12px;border-radius:6px}
+.fam{position:absolute;transform-origin:50% 100%}
+#endlogo{opacity:0}
+/* pharmacy card (always, inside pane 5) */
+#card{right:26px;bottom:24px;display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:10px 14px 10px 18px;
+ box-shadow:0 8px 24px rgba(0,0,0,.22);direction:rtl;z-index:50}
+#card img{height:54px}
+#card .bar{width:3px;height:44px;background:#8b6fd0;border-radius:2px}
+#card .c1{font:19px YekanB;color:#8a73c9;line-height:1.25}
+#card .c2{font:26px YekanB;color:#5b3a9e;line-height:1.2}
+/* sample watermark: faint ME logos only */
+#wm{inset:-300px;transform:rotate(-12deg);display:grid;grid-template-columns:repeat(7,1fr);gap:120px 90px;align-content:center;opacity:.13;z-index:40}
+#wm div{display:flex;align-items:center}
+#wm img{height:26px}
+#wmc{left:26px;top:22px;opacity:.82;z-index:41}
+#wmc img{height:40px;display:block}
+.gbar{top:0;bottom:0;width:30px;background:rgba(255,60,60,.45);z-index:90}
+</style></head><body><div id="stage">
+<div id="bg" class="abs"></div><div id="halo" class="abs"></div><div id="floor" class="abs"></div>
+<div id="shadow" class="abs"></div>
+<div id="bw" class="abs"><canvas id="bc"></canvas></div>
+<div id="fam" class="abs lay"></div>
+<div id="sting" class="abs lay"></div>
+<div id="txt" class="abs lay"></div>
+<div id="wm" class="abs"></div>
+<div id="wmc" class="abs"><img id="wmci" src="../assets/card/me-watermark-light.png"></div>
+<div id="card" class="abs"><img src="../assets/logos/razavipour-icon-from-video.png"><div class="bar"></div>
+ <div><div class="c1">داروخانه شبانه روزی</div><div class="c2">دکتر رضوی پور</div></div></div>
+<svg width="0" height="0" style="position:absolute"><defs id="defs"></defs></svg>
+</div>
+<script>
+const q=new URLSearchParams(location.search);
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), pr=(t,a,b)=>cl((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3), eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, expo=x=>x>=1?1:1-Math.pow(2,-10*x);
+const ei=x=>x*x*x;
+const FPS=30, T_TYPES=2.6, SEG=1.7, T_END=T_TYPES+5*SEG;
+// ---------- types: colours from the box bands; words = catalog type names only
+const T=[
+ {k:'oily',    w:['موهای','چرب'],        c:['#173d20','#4a8c43','#bfe0b2']},
+ {k:'all',     w:['انواع','مو'],         c:['#15191c','#555e64','#c4c9cd']},
+ {k:'dry',     w:['خشک و','آسیب‌دیده'],  c:['#5e4506','#b88f22','#efdd9a']},
+ {k:'colored', w:['موهای','رنگ‌شده'],    c:['#45101a','#93303e','#e3b3b9']},
+ {k:'dandruff',w:['موهای','شوره‌دار'],   c:['#16264f','#3f60a6','#bccaea']}];
+const BAND=['#3f9a3a','#2a2f33','#e0b422','#b51f30','#3456a8'];
+// ---------- bottle renderer: photo cutout + label re-wrapped on the cylinder each frame
+let G={}, IMG={};
+const tmp=document.createElement('canvas'), tctx=tmp.getContext('2d');
+function load(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(i);i.src=src;});}
+function drawBottle(cv,k,thDeg,blurPx){const g=G[k], cut=IMG[k+'-cut'], tex=IMG[k+'-label'];
+ if(cv.width!==g.w){cv.width=g.w;cv.height=g.h;}
+ const c=cv.getContext('2d');c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,g.w,g.h);c.drawImage(cut,0,0);
+ // rotational motion blur along the label only
+ let src=tex;
+ if(blurPx>.6){if(tmp.width!==g.TW||tmp.height!==g.LH){tmp.width=g.TW;tmp.height=g.LH;}
+  tctx.globalCompositeOperation='source-over';tctx.globalAlpha=1;tctx.clearRect(0,0,g.TW,g.LH);tctx.globalCompositeOperation='lighter';
+  const N=12;tctx.globalAlpha=1/N;
+  for(let i=0;i<N;i++){const o=(i/(N-1)-.5)*blurPx;tctx.drawImage(tex,o,0);tctx.drawImage(tex,o-g.TW,0);tctx.drawImage(tex,o+g.TW,0);}
+  tctx.globalAlpha=1;tctx.globalCompositeOperation='source-over';src=tmp;}
+ const th=thDeg*Math.PI/180;
+ for(let x=g.bl+1;x<g.br;x++){const s=(x+.5-g.xc)/g.R;if(Math.abs(s)>=1)continue;
+  let psi=Math.asin(s)-th;psi=((psi+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
+  const u=Math.min(g.TW-1,Math.floor(psi/(2*Math.PI)*g.TW));
+  c.drawImage(src,u,0,1,g.LH,x,g.lt,1,g.LH);}
+ // fixed studio light of the photo
+ c.globalCompositeOperation='multiply';
+ for(let x=g.bl+1;x<g.br;x++){const v=Math.min(255,Math.round(g.light[x-g.bl]*255/245));c.fillStyle=`rgb(${v},${v},${v})`;c.fillRect(x,g.lt,1,g.LH);}
+ c.globalCompositeOperation='destination-in';c.drawImage(cut,0,0);c.globalCompositeOperation='source-over';}
+// ---------- spin
+const BH=455, SPIN=400, END=-14, TILT=[11,-9,12,-10,10];
+function theta(u){return END+SPIN*(1-expo(u/1.3))-6*u;}  // label travels right to left, settles near the front
+// ---------- words (style 3: bar draws right to left, word rises from under its line)
+const P={1:[0,295],2:[355,690],3:[750,1086],4:[1146,1497],5:[1557,1900]};
+const TX=$('txt');
+function mk(txt,pane,cy,cap,col){const e=document.createElement('div');e.className='w';e.textContent=txt;e.style.fontSize=cap+'px';e.style.color=col;TX.append(e);
+ return {e,pane,cy,cap,fit(){const [a,b]=P[pane];return Math.min(cap,cap*((b-a)-24)/e.getBoundingClientRect().width)}};}
+function place(o,s,bar){o.e.style.fontSize=s+'px';const r=o.e.getBoundingClientRect(),[a,b]=P[o.pane];o.x=Math.round((a+b)/2-r.width/2);o.y=Math.round(o.cy-r.height/2);o.wd=r.width;o.ht=r.height;
+ const m=document.createElement('div');m.className='msk';Object.assign(m.style,{left:(o.x-30)+'px',top:(o.y-40)+'px',width:(o.wd+60)+'px',height:(o.ht+40)+'px'});TX.append(m);m.append(o.e);
+ o.e.style.left='30px';o.e.style.top='40px';o.mask=m;
+ const u=document.createElement('div');u.className='ubar';Object.assign(u.style,{left:(o.x+8)+'px',top:(o.y+o.ht+2)+'px',width:(o.wd-16)+'px',background:bar});TX.append(u);o.bar=u;}
+function anim(o,t,t0){const b=eo(pr(t,t0,t0+.35)),a=eo(pr(t,t0+.12,t0+.6));o.bar.style.clipPath=`inset(0 0 0 ${(1-b)*100}% round 6px)`;o.e.style.transform=`translateY(${(1-a)*110}%)`;}
+function show(o,on){o.mask.style.display=on?'block':'none';o.bar.style.display=on?'block':'none';}
+let W=[], E=[];
+// ---------- logo sting (same build as solamor-logo-sting.html)
+const PCS=[["p07",0,2,251,512],["p11",73,532,165,75],["p08",337,2,579,605],["p02",1003,1,36,457],["p10",1004,496,239,111],
+ ["p03",1328,1,420,606],["p09",1490,427,86,180],["p01",1833,0,65,607],["p04",1884,1,303,606],["p05",2273,1,580,606],["p06",2940,1,282,606]];
+const LS=.312, LX=420, LY=124, LW=3222*LS, LH=607*LS;
+const SP=[], ST=$('sting'), defs=$('defs');
+PCS.forEach(([f,x,y,w,h],k)=>{const id='mb'+k;defs.insertAdjacentHTML('beforeend',`<filter id="${id}" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur id="${id}g" stdDeviation="0 0"/></filter>`);
+ const im=document.createElement('img');im.src=`../build/solamor/pieces/${f}.png`;Object.assign(im.style,{left:(LX+x*LS)+'px',top:(LY+y*LS)+'px',width:(w*LS)+'px',height:(h*LS)+'px',filter:`url(#${id})`});
+ ST.append(im);SP.push({im,id,dir:k%2?1:-1,t0:.12+k*.065});});
+defs.insertAdjacentHTML('beforeend','<filter id="bmb" x="-30%" y="-5%" width="160%" height="110%"><feGaussianBlur id="bmbg" stdDeviation="0 0"/></filter>');
+const sh=document.createElement('div');sh.id='sheen';sh.className='abs';Object.assign(sh.style,{left:LX+'px',top:LY+'px',width:LW+'px',height:LH+'px'});ST.append(sh);
+const tg=document.createElement('img');tg.src='../build/solamor/tag-white.png';Object.assign(tg.style,{left:(LX+54*LS)+'px',top:(LY+LH+32)+'px',width:(3168*LS)+'px',height:(254*LS)+'px'});ST.append(tg);
+// ---------- family shot: left to right on screen; centre bottle in front
+// 2-1-2 so the glass bars (325, 720) fall in the gaps: pane 1 two bottles, pane 2 the hero, pane 3 two bottles
+const FAM=[{k:'oily',x:82,s:.86,d:.9,th:22},{k:'dry',x:218,s:.92,d:.95,th:12},{k:'all',x:522,s:1.1,d:1,th:-4},{k:'colored',x:838,s:.92,d:.95,th:-14},{k:'dandruff',x:982,s:.86,d:.9,th:-24}];
+const FC=FAM.map(f=>{const w=document.createElement('div');w.className='fam';const c=document.createElement('canvas');w.append(c);$('fam').append(w);return {...f,w,c};});
+// ---------- setup
+$('wm').innerHTML=Array.from({length:56},()=>'<div><img src="../assets/card/me-watermark-dark.png"></div>').join('');
+window.ready=(async()=>{
+ G=await new Promise(r=>{const x=new XMLHttpRequest();x.open('GET','../build/solamor/bottles/geo.json');x.onload=()=>r(JSON.parse(x.responseText));x.send();});
+ for(const ty of T){IMG[ty.k+'-cut']=await load(`../build/solamor/bottles/${ty.k}-cut.png`);IMG[ty.k+'-label']=await load(`../build/solamor/bottles/${ty.k}-label.png`);}
+ // font trial: ?ff=<file url> swaps the display font (font-preview only)
+ if(q.get('ff')){const st=document.createElement('style');st.textContent=`@font-face{font-family:PYX;src:url("${q.get('ff')}")} .w{font-family:PYX !important}`;document.head.append(st);}
+ await document.fonts.load('100px '+(q.get('ff')?'PYX':'PY'),T.map(x=>x.w.join(' ')).join(' ')+' شامپو تقویت‌کننده موی سر');
+ W=T.map(ty=>{const a=mk(ty.w[0],5,262,175,'#fff'),b=mk(ty.w[1],4,262,175,'#fff');const s=Math.min(a.fit(),b.fit());place(a,s,'rgba(255,255,255,.92)');place(b,s,'rgba(255,255,255,.92)');return [a,b];});
+ const seg=`linear-gradient(270deg,${BAND.map((c,i)=>`${c} ${i*20}%,${c} ${(i+1)*20}%`).join(',')})`;
+ const e1=mk('شامپو',5,168,150,'#1d2226'),e2=mk('تقویت‌کننده',4,168,150,'#1d2226'),e3=mk('موی سر',5,350,150,'#1d2226');
+ const s=Math.min(e1.fit(),e2.fit(),e3.fit());place(e1,s,'#1d2226');place(e2,s,seg);place(e3,s,'#1d2226');E=[e1,e2,e3];
+ // small black logo next to «موی سر», pane 4
+ const lg=document.createElement('img');lg.id='endlogo';lg.src='../build/solamor/word.png';const lw=300;Object.assign(lg.style,{position:'absolute',left:((P[4][0]+P[4][1])/2-lw/2)+'px',top:(350-lw*607/3222/2)+'px',width:lw+'px'});TX.append(lg);
+ if(q.get('grid'))[325,720,1116,1527].forEach(x=>{const b=document.createElement('div');b.className='abs gbar';b.style.left=(x-15)+'px';$('stage').append(b);});
+ await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));
+ return true;})();
+// ---------- frame
+function bottleAt(k,t,u,kk){const g=G[k];const sc=BH/g.h*(.92+.08*eio(pr(u,0,SEG)));
+ const th=theta(u), v=Math.abs(theta(u+1/FPS)-th)*FPS; // deg/s
+ const blurTex=Math.min(g.TW/3,g.R*(v/FPS)*Math.PI/180*.6);
+ drawBottle($('bc'),k,th,blurTex);
+ const bob=Math.sin((t+kk)*1.5)*4, cx=918, cy=270+bob;
+ $('bw').style.transform=`translate(${cx}px,${cy}px) rotate(${TILT[kk]}deg) scale(${sc}) translate(${-g.w/2}px,${-g.h/2}px)`;
+ // a touch of silhouette blur only in the first frames of a whip
+ $('bmbg').setAttribute('stdDeviation',`${Math.min(6,v/220).toFixed(2)} 0`);$('bc').style.filter=v>300?'url(#bmb)':'none';
+ $('shadow').style.transform=`scale(${sc/(BH/g.h)})`;}
+let WMT='';
+function wmTone(k){if(k===WMT)return;WMT=k;const src=`../assets/card/me-watermark-${k}.png`;$('wmci').src=src;document.querySelectorAll('#wm img').forEach(i=>i.src=src);}
+async function render(t){
+ const inS=t<T_TYPES, inE=t>=T_END;
+ $('sting').style.display=inS?'block':'none';$('bw').style.display=(!inS&&!inE)?'block':'none';$('shadow').style.display=(!inS&&!inE)?'block':'none';
+ $('fam').style.display=inE?'block':'none';
+ W.forEach(p=>p.forEach(o=>show(o,false)));E.forEach(o=>show(o,inE));$('endlogo').style.display=inE?'block':'none';
+ if(inS){
+  $('bg').style.background='radial-gradient(70% 130% at 48% 46%,#20313a 0%,#101a1f 52%,#06090b 100%)';
+  $('halo').style.background=`radial-gradient(closest-side,rgba(190,225,235,.16),rgba(190,225,235,0))`;$('halo').style.left=(1050-500*eio(pr(t,0,2.6))-410)+'px';
+  $('floor').style.background='none';
+  SP.forEach((p,k)=>{const a=pr(t,p.t0,p.t0+.75),e=expo(a);
+   const o=pr(t,2.22+k*.025,2.52+k*.025),oe=ei(o);         // fly out on the whip
+   p.im.style.opacity=cl(a*4)*(1-cl(o*1.4));
+   p.im.style.transform=`translateY(${((1-e)*360*p.dir)+(oe*420*-p.dir)}px)`;
+   const vin=a<=0||a>=1?0:Math.pow(2,-10*a), vout=o<=0||o>=1?0:3*o*o;
+   document.getElementById(p.id+'g').setAttribute('stdDeviation',`0 ${(vin*26+vout*16).toFixed(2)}`);
+   p.im.style.filter=`url(#${p.id}) brightness(${.82+.18*pr(t,1.0,1.4)})`;});
+  const s=pr(t,1.05,1.8);sh.style.opacity=s>0&&s<1?1:0;sh.style.backgroundPosition=`${100-100*eio(s)}% 0`;
+  const g=eio(pr(t,1.3,1.95))*(1-pr(t,2.2,2.4));tg.style.opacity=g;tg.style.clipPath=`inset(0 ${50*(1-eio(pr(t,1.3,1.95)))}% 0 ${50*(1-eio(pr(t,1.3,1.95)))}%)`;
+  wmTone('light');
+ } else if(!inE){
+  const kk=Math.min(4,Math.floor((t-T_TYPES)/SEG)), u=t-T_TYPES-kk*SEG, ty=T[kk], [d,m,l]=ty.c;
+  $('bg').style.background=`linear-gradient(180deg,${d} 0%,${m} 58%,${l} 100%)`;
+  $('halo').style.left='508px';$('halo').style.background=`radial-gradient(closest-side,${l}99,${l}00)`;
+  $('floor').style.background=`linear-gradient(180deg,${l}00,${l}66)`;
+  bottleAt(ty.k,t,u,kk);
+  W[kk].forEach((o,j)=>{show(o,true);anim(o,t,T_TYPES+kk*SEG+.3+j*.18);});
+  wmTone('light');
+ } else {
+  const u=t-T_END;
+  $('bg').style.background='radial-gradient(80% 140% at 30% 40%,#ffffff 0%,#eceef0 45%,#cfd4d8 100%)';
+  $('halo').style.left='160px';$('halo').style.background='radial-gradient(closest-side,rgba(255,255,255,.8),rgba(255,255,255,0))';
+  $('floor').style.background='linear-gradient(180deg,rgba(150,160,170,0),rgba(150,160,170,.25))';
+  // bottles rise right to left and turn to face us; back ones slightly darker
+  const order=[4,3,2,1,0];
+  FC.forEach((f,i)=>{const r=order.indexOf(i), t0=.0+r*.12, a=pr(u,t0,t0+.9), e=expo(a);
+   const th=f.th+170*(1-e), v=Math.abs((170*(1-expo(pr(u+1/FPS,t0,t0+.9))))-(170*(1-e)))*FPS;
+   const g=G[f.k];drawBottle(f.c,f.k,th,Math.min(g.TW/4,g.R*(v/FPS)*Math.PI/180*.6));
+   const sc=BH*.86/g.h*f.s*(1+.02*eio(pr(u,0,3.9)));
+   const y=500-(1-e)*420;
+   f.w.style.left=(f.x-g.w/2)+'px';f.w.style.top=(y-g.h)+'px';f.w.style.width=g.w+'px';f.w.style.height=g.h+'px';
+   f.w.style.transform=`scale(${sc})`;f.w.style.opacity=cl(a*5);f.c.style.filter=`brightness(${f.d})`;
+   f.w.style.zIndex=Math.round(f.s*10);});
+  E.forEach((o,j)=>anim(o,t,T_END+.75+[0,.18,.42][j]));
+  const lo=eo(pr(u,1.35,1.9));$('endlogo').style.opacity=lo;$('endlogo').style.transform=`translateY(${(1-lo)*14}px)`;
+  wmTone('dark');
+ }
+ const qc=eo(pr(t,.15,.85));$('card').style.transform=`translateX(${(1-qc)*380}px)`;
+}
+window.TOTAL=15;
+</script></body></html>

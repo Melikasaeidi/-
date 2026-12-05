@@ -1,0 +1,61 @@
+<!doctype html>
+<!-- SOLAMOR tonic box fronts, redrawn sharp (4 Dec 2026).
+     There is no usable photo: the strengthening box photo is 225px, the softening tonic has none.
+     Layout measured from assets/photos/solamor/tonic/strengthening-box-front.png; colours and wording
+     from refs/solamor-catalog-tonics.webp. ?k=str (strengthening, dark) or ?k=soft (softening, burgundy).
+     Rendered to build/solamor/tonic/<k>-front.png by src/solamor-tonic-box.py. -->
+<html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:transparent}
+#box{position:relative;width:1000px;height:1780px;background:linear-gradient(90deg,#f4f4f3,#fdfdfc 30%,#ffffff 70%,#f6f6f5);overflow:hidden}
+.a{position:absolute}
+#logo{left:355px;top:150px;width:390px}
+#tag{left:355px;top:250px;width:390px;opacity:.8}
+.cond{font-family:Bahnschrift;font-stretch:condensed;line-height:.98;letter-spacing:0}
+#lc{right:458px;top:480px;text-align:right;font-size:44px;color:#222}
+#rc{left:562px;top:480px;font-size:44px;color:#222}
+#div{left:542px;top:482px;width:8px;height:132px}
+#sub{left:350px;width:400px;top:680px;text-align:center;font:400 19px Bahnschrift;letter-spacing:3px;color:#555}
+#strip{left:14px;top:960px;width:76px;height:445px}
+#ing{left:118px;top:982px;font:400 31px "Arial Narrow";line-height:69px;color:#444}
+#ben{left:612px;top:960px;width:374px;height:445px;border-radius:2px}
+#ben div{position:absolute;right:30px;font:400 30px "Arial Narrow";color:#fff}
+#vol{left:350px;width:400px;top:1560px;text-align:center;font:400 22px "Arial Narrow";color:#666}
+.ig{position:absolute;left:0;width:76px;height:120px;color:#fff}
+.ig svg{position:absolute;left:19px;top:0;width:38px;height:38px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ig .f{fill:#fff;stroke:none} .ig .b{font:700 10px Bahnschrift;fill:#fff;stroke:none}
+.ig span{position:absolute;left:38px;top:76px;transform:translate(-50%,-50%) rotate(-90deg);white-space:nowrap;text-align:center;font:600 12px/1.05 Bahnschrift;font-stretch:condensed;letter-spacing:.2px}
+</style></head><body>
+<div id="box">
+ <img id="logo" class="a" src="../build/solamor/word.png">
+ <img id="tag" class="a" src="../build/solamor/tag.png">
+ <div id="lc" class="a cond"></div><div id="div" class="a"></div><div id="rc" class="a cond"></div>
+ <div id="sub" class="a"></div>
+ <!-- the three icons of the line (same as on the shampoo bottles): Hair Growth, Natural Formula, Vit B Family; icons upright, captions read bottom to top -->
+ <div id="strip" class="a">
+  <div class="ig" style="top:28px"><svg viewBox="0 0 40 40"><path d="M6 31 Q20 38 34 31" /><path d="M20 33 C11 31 10 22 15 16 C18 12 22 9 27 4 C26 10 27 14 26 19 C25 26 23 30 20 33 Z" class="f"/><circle cx="13" cy="7" r="1.8" class="f"/></svg><span>Hair<br>Growth</span></div>
+  <div class="ig" style="top:170px"><svg viewBox="0 0 40 40"><path d="M16 17 L16 23 L9 35 Q8 37 10 37 L30 37 Q32 37 31 35 L24 23 L24 17 Z" /><path d="M12.5 31 L27.5 31 L30 35.5 L10 35.5 Z" class="f"/><path d="M20 17 L20 9" /><path d="M20 3 C17 6 17 9 20 11 C23 9 23 6 20 3 Z" class="f"/><path d="M20 12 C16 9 12 9 11 11 C13 14 17 14 20 12 Z" class="f"/><path d="M20 12 C24 9 28 9 29 11 C27 14 23 14 20 12 Z" class="f"/></svg><span>Natural<br>Formula</span></div>
+  <div class="ig" style="top:312px"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="7.5"/><text x="20" y="24" text-anchor="middle" class="b">B</text><circle cx="20" cy="5" r="3"/><circle cx="35" cy="15" r="3.4"/><circle cx="31" cy="33" r="2.6"/><circle cx="8" cy="32" r="3.6"/><circle cx="5" cy="14" r="2.4"/><path d="M20 8 L20 12.5 M32 16.5 L27 18.5 M29 31 L25.5 26 M10.5 30 L14.5 25.5 M7.3 15 L12.8 17.8"/></svg><span>Vit B<br>Family</span></div>
+ </div>
+ <div id="ing" class="a"></div>
+ <div id="ben" class="a"></div>
+ <div id="vol" class="a"></div>
+</div>
+<script>
+const K={
+ // catalog: «تونیک تقویت‌کننده موی سر», HAIR STRENGTHENING TONIC, 50 & 100 ml; box text from the photo
+ str:{c:'#20272e',name:['HAIR','STRENGTHENING','TONIC'],sub:'HAIR GROWTH STIMULATION',
+      ing:['AnaGain®','Witch Hazel Ext.','Caffeine','Zinc PCA','Ginkgo Ext.','Vit B5, B6 & E'],
+      ben:['Scalp Health','Root Strengthening','Health Radiance','Deep Hydration'],vol:'100 ml / 3.4 fl oz'},
+ // catalog: «تونیک نرم‌کننده موی سر», HAIR SOFTENING TONIC, 50 ml; panel lines read from the catalog drawing
+ soft:{c:'#9a2a35',name:['HAIR','SOFTENING','TONIC'],sub:'',
+      ing:['Keratin','Argan Oil','Hyaluronic Acid','Pomegranate Ext.','Vit B5, B6 & E'],
+      ben:['Luxury Shine','Anti Frizz','Anti Aging','Hydrating'],vol:'50 ml / 1.7 fl oz'}};
+const k=K[new URLSearchParams(location.search).get('k')||'str'], $=id=>document.getElementById(id);
+$('lc').innerHTML='<span style="font-weight:300">FOR</span><br><b style="font-weight:800">ALL</b><br><b style="font-weight:700">HAIR TYPES</b>';
+$('rc').innerHTML=k.name.map(w=>`<b style="font-weight:700">${w}</b>`).join('<br>');
+$('div').style.background=$('strip').style.background=$('ben').style.background=k.c;
+$('sub').textContent=k.sub; $('vol').textContent=k.vol;
+$('ing').innerHTML=k.ing.join('<br>');
+k.ben.forEach((t,i)=>{const d=document.createElement('div');d.textContent=t;d.style.top=(60+i*94)+'px';$('ben').append(d);});
+window.ready=Promise.all([...document.images].map(i=>i.decode())).then(()=>document.fonts.ready);
+</script></body></html>

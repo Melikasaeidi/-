@@ -1,0 +1,20 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:KL;src:url("../fonts/AzarMehr-Black.ttf")}
+@font-face{font-family:F1;src:url("../build/fontprev/C/Literata-Black.otf")}
+@font-face{font-family:F2;src:url("../build/fontprev/C/Melodrama-Bold.otf")}
+@font-face{font-family:F3;src:url("../build/fontprev/C/Queensides-Bold-BF68b93165b1d17.ttf")}
+@font-face{font-family:F4;src:url("../build/fontprev/C/Rossera.otf")}
+@font-face{font-family:F5;src:url("../build/fontprev/C/QyoreSerif-Grandure-BF68efc5d41b58a.otf")}
+@font-face{font-family:F6;src:url("../build/fontprev/C/Sora-ExtraBold.otf")}
+@font-face{font-family:F7;src:url("../build/fontprev/C/Demeris-Regular.otf")}
+@font-face{font-family:F8;src:url("../build/fontprev/C/Roffene.otf")}
+body{margin:0;width:1800px;display:grid;grid-template-columns:repeat(3,600px);background:#efe0c4}
+.c{height:330px;position:relative;background:radial-gradient(90% 140% at 30% 55%,#fbf3e6 0%,#f1e1c6 55%,#e3c9a0 100%);border:1px solid #d9c49c;box-sizing:border-box}
+.w{position:absolute;left:0;right:0;text-align:center;color:#231f20;line-height:1}
+.a{top:40px;font:100px KL}.b{top:150px;font-size:150px}
+.n{position:absolute;left:12px;top:8px;font:16px Segoe UI;color:#7d5a1f}
+</style></head><body>
+<script>
+const F=[['Segoe UI Black (الان)',"'Segoe UI Black'"],['Literata Black','F1'],['Melodrama Bold','F2'],['Queensides Bold','F3'],['Rossera','F4'],['Qyore Serif Grandure','F5'],['Sora ExtraBold','F6'],['Demeris','F7'],['Roffene','F8']];
+for(const [n,f] of F){document.write(`<div class="c"><div class="n">${n}</div><div class="w a">ویتامین</div><div class="w b" style="font-family:${f}">C</div></div>`);}
+</script></body></html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Pelak;src:url("file:///D:/claude/MeliExp/library/fonts/Pelak%20FontFamily/TTF/Pelak-ExtraBold.ttf");font-weight:800}
+@font-face{font-family:Pelak;src:url("file:///D:/claude/MeliExp/library/fonts/Pelak%20FontFamily/TTF/Pelak-Regular.ttf");font-weight:400}
+@font-face{font-family:Mahoor;src:url("file:///D:/claude/MeliExp/library/fonts/Mahoor-v1.0/Statics/Mahoor-ExtraBold.ttf");font-weight:800}
+@font-face{font-family:Mahoor;src:url("file:///D:/claude/MeliExp/library/fonts/Mahoor-v1.0/Statics/Mahoor-Regular.ttf");font-weight:400}
+@font-face{font-family:Anjoman;src:url("file:///D:/claude/MeliExp/library/fonts/Fonts-pack-oct18/Anjoman%20Pro%201.3/01-%20Standard%20Fonts/TTF/Anjoman-ExtraBold.ttf");font-weight:800}
+@font-face{font-family:Anjoman;src:url("file:///D:/claude/MeliExp/library/fonts/Fonts-pack-oct18/Anjoman%20Pro%201.3/01-%20Standard%20Fonts/TTF/Anjoman-Medium.ttf");font-weight:400}
+@font-face{font-family:Morabba;src:url("file:///D:/claude/MeliExp/library/fonts/MorabbaVF.ttf");font-weight:100 900}
+@font-face{font-family:Peyda;src:url("file:///D:/claude/MeliExp/brand/fonts/PEYDA-BOLD.TTF");font-weight:700}
+*{margin:0;box-sizing:border-box}
+body{width:960px;background:#222;font-family:Peyda}
+.strip{position:relative;width:960px;height:274px;overflow:hidden;margin-bottom:8px;
+ background:radial-gradient(120% 140% at 22% 60%,#fbeefa 0%,#efd3f0 45%,#d9a6dc 100%)}
+.jar{position:absolute;left:40px;bottom:-10px;width:330px;height:330px;object-fit:cover;object-position:50% 85%;mix-blend-mode:multiply}
+.algae{position:absolute;left:300px;top:30px;width:90px;height:90px;border-radius:50%;
+ background:radial-gradient(circle at 35% 35%,#7fd6c0,#1f8f86 60%,#0e5f63);opacity:.85;filter:blur(.3px)}
+.txt{position:absolute;right:56px;top:46px;text-align:right;color:#5b1f63}
+.t1{font-weight:800;font-size:46px;line-height:1.25}
+.t2{font-weight:400;font-size:21px;margin-top:10px;color:#7a3a83}
+.t3{font-weight:400;font-size:16px;margin-top:8px;color:#1f7f78}
+.label{position:absolute;left:10px;top:8px;font:700 15px Peyda;color:#fff;background:#0009;padding:2px 10px;border-radius:6px;direction:rtl;z-index:5}
+.card{position:absolute;right:20px;bottom:16px;background:#fff;border-radius:10px;padding:6px 14px;font:700 12px Peyda;color:#5b2f8a;box-shadow:0 2px 8px #0002}
+/* sample watermark */
+.wm{position:absolute;inset:-60px;transform:rotate(-14deg);opacity:.16;pointer-events:none;
+ display:grid;grid-template-columns:repeat(6,1fr);gap:26px 10px;align-content:center;z-index:4}
+.wm div{display:flex;align-items:center;gap:6px;font:700 17px Peyda;color:#fff;white-space:nowrap;direction:ltr}
+.wm img{height:20px;filter:brightness(0) invert(1)}
+.wmcorner{position:absolute;left:14px;bottom:12px;height:30px;opacity:.7;z-index:4}
+</style></head><body>
+<script>
+const fonts=[["Pelak","پلاک: مدرن و تمیز، نزدیک به حس مرجع‌ها"],["Mahoor","ماهور: ظریف و لوکس، حس آرایشی"],["Anjoman","انجمن: نرم و خوانا"],["Morabba","مربا: گرد و دوستانه"]];
+for(const [f,l] of fonts){
+ const wm=Array.from({length:36},()=>'<div><img src="file:///D:/claude/MeliExp/brand/watermark/watermark-dark.png">نمونه‌کار</div>').join('');
+ document.write(`<div class="strip"><span class="label">${l}</span>
+ <div class="algae"></div><img class="jar" src="file:///D:/claude/MeliExp/projects/pharmacy-razavipour/assets/laboren-spirulina-jar.jpg">
+ <div class="txt" style="font-family:${f}"><div class="t1">کرم جلبک اسپیرولینا</div>
+ <div class="t2">مرطوب کننده، سفت کننده، روشن کننده، ضد لک، ضد چروک</div>
+ <div class="t3">مناسب برای انواع پوست</div></div>
+ <div class="card">داروخانه شبانه روزی دکتر رضوی پور</div>
+ <div class="wm">${wm}</div><img class="wmcorner" src="file:///D:/claude/MeliExp/brand/watermark/watermark-dark.png"></div>`);
+}
+</script></body></html>

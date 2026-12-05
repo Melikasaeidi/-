@@ -1,0 +1,22 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}html,body{width:1920px;height:548px;overflow:hidden}
+#bg{position:absolute;inset:0;width:1920px;height:548px}
+.prod{position:absolute;left:157px;top:62px;width:560px}.lab{position:absolute;left:773px;top:200px;width:300px}
+.w{position:absolute;white-space:nowrap;line-height:1.15}
+#lbl{position:absolute;left:24px;top:14px;font:600 30px 'Segoe UI';color:#231f20;background:rgba(255,255,255,.8);padding:4px 14px;border-radius:10px;direction:ltr}
+</style></head><body>
+<img id="bg" src="../build/mp/set-w/f0105.jpg"><img class="prod" src="../assets/cutouts/laboren-spirulina-jar-box.png"><img class="lab" src="../assets/logos/laboren-official-alpha.png">
+<div id="lbl"></div>
+<script>
+const q=new URLSearchParams(location.search),file=q.get('f'),name=q.get('n');
+document.getElementById('lbl').textContent=name;
+const ff=new FontFace('P',`url(../build/fontprev/${file})`);
+window.ready=ff.load().then(f=>{document.fonts.add(f);
+ const P={4:[1146,1497],5:[1557,1900]};
+ function put(t,pane,cy,cap,col){const e=document.createElement('div');e.className='w';e.textContent=t;e.style.font=`${cap}px P`;e.style.color=col;document.body.append(e);
+  const [a,b]=P[pane];let r=e.getBoundingClientRect();const s=Math.min(cap,cap*((b-a)-24)/r.width);e.style.fontSize=s+'px';r=e.getBoundingClientRect();
+  e.style.left=((a+b)/2-r.width/2)+'px';e.style.top=(cy-r.height/2)+'px';return s;}
+ const s=Math.min(put('کرم',5,132,160,'#231f20'),put('جلبک',4,132,160,'#231f20'));
+ document.querySelectorAll('.w').forEach(e=>{e.style.fontSize=s+'px';const r=e.getBoundingClientRect();});
+ put('اسپیرولینا',4,330,120,'#7d5a1f');put('ضد لک',5,330,110,'#231f20');});
+</script></body></html>
